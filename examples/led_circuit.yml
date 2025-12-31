@@ -1,0 +1,50 @@
+metadata:
+  title: Simple LED Circuit
+  description: Basic LED with current limiting resistor
+  version: 1.0
+
+components:
+  V1:
+    type: voltage_source
+    value: 5V
+    pins: ['+', '-']
+    description: Power supply
+
+  R1:
+    type: resistor
+    value: 220
+    tolerance: 5%
+    power_rating: 0.25W
+    pins: ['1', '2']
+    footprint: R_0805
+    description: Current limiting resistor
+
+  D1:
+    type: led
+    value: Red
+    pins: ['anode', 'cathode']
+    footprint: LED_0805
+    description: Red LED indicator
+
+  GND:
+    type: ground
+
+nets:
+  VCC:
+    connections:
+      - V1.+
+      - R1.1
+    description: Power supply rail
+
+  LED_ANODE:
+    connections:
+      - R1.2
+      - D1.anode
+    description: LED positive connection
+
+  GND:
+    connections:
+      - D1.cathode
+      - V1.-
+      - GND
+    description: Ground net

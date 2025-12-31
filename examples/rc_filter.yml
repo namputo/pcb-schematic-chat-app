@@ -1,0 +1,52 @@
+metadata:
+  title: RC Low-Pass Filter
+  description: First-order RC low-pass filter circuit
+  version: 1.0
+  author: PCB Schematic Chat App
+
+components:
+  VIN:
+    type: voltage_source
+    value: AC
+    pins: ['+', '-']
+    description: AC signal input
+
+  R1:
+    type: resistor
+    value: 1k
+    tolerance: 5%
+    power_rating: 0.25W
+    pins: ['1', '2']
+    footprint: R_0805
+    description: Filter resistor
+
+  C1:
+    type: capacitor
+    value: 100n
+    tolerance: 10%
+    pins: ['1', '2']
+    footprint: C_0805
+    description: Filter capacitor
+
+  GND:
+    type: ground
+
+nets:
+  INPUT:
+    connections:
+      - VIN.+
+      - R1.1
+    description: AC input signal
+
+  OUTPUT:
+    connections:
+      - R1.2
+      - C1.1
+    description: Filtered output signal
+
+  GND:
+    connections:
+      - C1.2
+      - VIN.-
+      - GND
+    description: Ground reference

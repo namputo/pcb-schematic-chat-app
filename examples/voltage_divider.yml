@@ -1,0 +1,52 @@
+metadata:
+  title: Voltage Divider
+  description: Resistive voltage divider circuit
+  version: 1.0
+
+components:
+  VIN:
+    type: voltage_source
+    value: 12V
+    pins: ['+', '-']
+    description: Input voltage source
+
+  R1:
+    type: resistor
+    value: 10k
+    tolerance: 1%
+    power_rating: 0.25W
+    pins: ['1', '2']
+    footprint: R_0805
+    description: Upper divider resistor
+
+  R2:
+    type: resistor
+    value: 10k
+    tolerance: 1%
+    power_rating: 0.25W
+    pins: ['1', '2']
+    footprint: R_0805
+    description: Lower divider resistor
+
+  GND:
+    type: ground
+
+nets:
+  INPUT:
+    connections:
+      - VIN.+
+      - R1.1
+    description: Input voltage (12V)
+
+  OUTPUT:
+    connections:
+      - R1.2
+      - R2.1
+    description: Divided output voltage (6V)
+
+  GND:
+    connections:
+      - R2.2
+      - VIN.-
+      - GND
+    description: Ground reference
