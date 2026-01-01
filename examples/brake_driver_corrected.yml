@@ -1,0 +1,311 @@
+metadata:
+  title: Dual Electromagnetic Brake Driver
+  description: Raspberry Pi Pico controlled brake driver with 36V pull-in, 12V hold, and ULN2003A interface
+
+components:
+  J_PICO:
+    type: connector
+    value: "5-pin header"
+    pins: [1, 2, 3, 4, 5]
+    pinlabels: [GPIO0, GPIO1, GPIO2, GPIO3, GND]
+
+  J_POWER:
+    type: connector
+    value: "5-pin header"
+    pins: [1, 2, 3, 4, 5]
+    pinlabels: ["+36V", "+12V", "+3.3V", "+3V", GND]
+
+  J_BRAKE1:
+    type: connector
+    value: "2-pin header"
+    pins: [1, 2]
+    pinlabels: [BRAKE1+, BRAKE1-]
+
+  J_BRAKE2:
+    type: connector
+    value: "2-pin header"
+    pins: [1, 2]
+    pinlabels: [BRAKE2+, BRAKE2-]
+
+  U1:
+    type: ic
+    value: ULN2003A
+    pins: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+    pinlabels: [IN1, IN2, IN3, IN4, IN5, IN6, IN7, GND, COM, OUT7, OUT6, OUT5, OUT4, OUT3, OUT2, OUT1]
+
+  K1:
+    type: connector
+    value: G5LE-14-DC3
+    pins: [1, 2, 3, 4, 5]
+    pinlabels: [Coil+, NO, COM, NC, Coil-]
+
+  K2:
+    type: connector
+    value: G5LE-14-DC3
+    pins: [1, 2, 3, 4, 5]
+    pinlabels: [Coil+, NO, COM, NC, Coil-]
+
+  U2:
+    type: ic
+    value: PC817
+    pins: [1, 2, 3, 4]
+    pinlabels: [Anode, Cathode, Emitter, Collector]
+
+  U3:
+    type: ic
+    value: PC817
+    pins: [1, 2, 3, 4]
+    pinlabels: [Anode, Cathode, Emitter, Collector]
+
+  Q1:
+    type: nmos
+    value: IRF540N
+    pins: [1, 2, 3]
+    pinlabels: [G, D, S]
+
+  Q2:
+    type: nmos
+    value: IRF540N
+    pins: [1, 2, 3]
+    pinlabels: [G, D, S]
+
+  R1:
+    type: resistor
+    value: 100
+    pins: [1, 2]
+
+  R2:
+    type: resistor
+    value: 100
+    pins: [1, 2]
+
+  R3:
+    type: resistor
+    value: 10k
+    pins: [1, 2]
+
+  R4:
+    type: resistor
+    value: 10k
+    pins: [1, 2]
+
+  R5:
+    type: resistor
+    value: 1k
+    pins: [1, 2]
+
+  R6:
+    type: resistor
+    value: 1k
+    pins: [1, 2]
+
+  R7:
+    type: resistor
+    value: 1k
+    pins: [1, 2]
+
+  R8:
+    type: resistor
+    value: 1k
+    pins: [1, 2]
+
+  R9:
+    type: resistor
+    value: 47
+    pins: [1, 2]
+
+  R10:
+    type: resistor
+    value: 47
+    pins: [1, 2]
+
+  C1:
+    type: capacitor
+    value: 100n
+    pins: [1, 2]
+
+  C2:
+    type: capacitor
+    value: 100n
+    pins: [1, 2]
+
+  D1:
+    type: diode
+    value: SS56
+    pins: [1, 2]
+
+  D2:
+    type: diode
+    value: SS56
+    pins: [1, 2]
+
+  D3:
+    type: led
+    value: Yellow
+    pins: [1, 2]
+
+  D4:
+    type: led
+    value: Yellow
+    pins: [1, 2]
+
+  D5:
+    type: led
+    value: Green
+    pins: [1, 2]
+
+  D6:
+    type: led
+    value: Green
+    pins: [1, 2]
+
+  VCC_36V:
+    type: label
+    value: "+36V"
+
+  VCC_12V:
+    type: label
+    value: "+12V"
+
+  VCC_3V3:
+    type: label
+    value: "+3.3V"
+
+  VCC_3V:
+    type: label
+    value: "+3V"
+
+  GND:
+    type: label
+    value: "GND"
+
+nets:
+  pico_gpio0:
+    connections: [J_PICO.1, U1.1]
+  pico_gpio1:
+    connections: [J_PICO.2, U1.2]
+  pico_gpio2:
+    connections: [J_PICO.3, R1.1]
+  pico_gpio3:
+    connections: [J_PICO.4, R2.1]
+  pico_gnd:
+    connections: [J_PICO.5, GND]
+
+  power_36v:
+    connections: [J_POWER.1, VCC_36V]
+  power_12v:
+    connections: [J_POWER.2, VCC_12V]
+  power_3v3:
+    connections: [J_POWER.3, VCC_3V3]
+  power_3v:
+    connections: [J_POWER.4, VCC_3V]
+  power_gnd:
+    connections: [J_POWER.5, GND]
+
+  uln_gnd:
+    connections: [U1.8, GND]
+  uln_com:
+    connections: [U1.9, VCC_3V]
+
+  relay1_coil_pos:
+    connections: [VCC_3V, K1.1]
+  relay1_coil_neg:
+    connections: [K1.5, U1.16]
+  relay1_led_supply:
+    connections: [VCC_3V, R6.1]
+  relay1_led_drive:
+    connections: [R6.2, D3.1]
+  relay1_led_sink:
+    connections: [D3.2, U1.16]
+
+  relay2_coil_pos:
+    connections: [VCC_3V, K2.1]
+  relay2_coil_neg:
+    connections: [K2.5, U1.15]
+  relay2_led_supply:
+    connections: [VCC_3V, R8.1]
+  relay2_led_drive:
+    connections: [R8.2, D4.1]
+  relay2_led_sink:
+    connections: [D4.2, U1.15]
+
+  relay1_nc:
+    connections: [K1.4, VCC_36V]
+  relay1_no:
+    connections: [K1.2, VCC_12V]
+
+  relay2_nc:
+    connections: [K2.4, VCC_36V]
+  relay2_no:
+    connections: [K2.2, VCC_12V]
+
+  opto1_drive:
+    connections: [R1.2, U2.1]
+  opto1_cathode:
+    connections: [U2.2, GND]
+
+  opto2_drive:
+    connections: [R2.2, U3.1]
+  opto2_cathode:
+    connections: [U3.2, GND]
+
+  opto1_power:
+    connections: [VCC_12V, U2.4]
+  opto2_power:
+    connections: [VCC_12V, U3.4]
+
+  gate1_drive:
+    connections: [U2.3, R3.1, R5.1, Q1.1]
+  gate1_pulldown:
+    connections: [R3.2, GND]
+  gate1_led:
+    connections: [R5.2, D5.1]
+  gate1_led_gnd:
+    connections: [D5.2, GND]
+
+  gate2_drive:
+    connections: [U3.3, R4.1, R7.1, Q2.1]
+  gate2_pulldown:
+    connections: [R4.2, GND]
+  gate2_led:
+    connections: [R7.2, D6.1]
+  gate2_led_gnd:
+    connections: [D6.2, GND]
+
+  brake1_pos:
+    connections: [K1.3, J_BRAKE1.1]
+  brake1_neg:
+    connections: [J_BRAKE1.2, Q1.2]
+  brake1_return:
+    connections: [Q1.3, GND]
+
+  brake1_flyback_cathode:
+    connections: [J_BRAKE1.1, D1.2]
+  brake1_flyback_anode:
+    connections: [J_BRAKE1.2, D1.1]
+
+  brake1_snubber_r:
+    connections: [K1.3, R9.1]
+  brake1_snubber_c:
+    connections: [R9.2, C1.1]
+  brake1_snubber_gnd:
+    connections: [C1.2, GND]
+
+  brake2_pos:
+    connections: [K2.3, J_BRAKE2.1]
+  brake2_neg:
+    connections: [J_BRAKE2.2, Q2.2]
+  brake2_return:
+    connections: [Q2.3, GND]
+
+  brake2_flyback_cathode:
+    connections: [J_BRAKE2.1, D2.2]
+  brake2_flyback_anode:
+    connections: [J_BRAKE2.2, D2.1]
+
+  brake2_snubber_r:
+    connections: [K2.3, R10.1]
+  brake2_snubber_c:
+    connections: [R10.2, C2.1]
+  brake2_snubber_gnd:
+    connections: [C2.2, GND]

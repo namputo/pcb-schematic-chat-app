@@ -56,13 +56,23 @@ export default function ChatInterface({ onYamlGenerated, currentYaml }: ChatInte
     setIsLoading(true)
 
     try {
+      // Build conversation history for context (exclude system messages)
+      const history = messages
+        .filter(m => !m.content.startsWith('🔄')) // Exclude model change notifications
+        .slice(-10) // Last 10 messages to avoid token limits
+        .map(m => ({
+          role: m.isUser ? 'user' : 'assistant',
+          content: m.content
+        }))
+
       const response = await apiRequest('/api/chat', {
         method: 'POST',
-        body: JSON.stringify({ 
+        body: JSON.stringify({
           content: inputValue,
           current_yaml: currentYaml,
           provider: currentModel?.provider,
-          model: currentModel?.model
+          model: currentModel?.model,
+          history: history
         }),
       })
 

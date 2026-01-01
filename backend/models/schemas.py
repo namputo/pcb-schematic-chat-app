@@ -1,5 +1,5 @@
 from pydantic import BaseModel
-from typing import Optional, Dict, Any
+from typing import Optional, Dict, Any, List
 from enum import Enum
 
 class DiagramFormat(str, Enum):
@@ -7,12 +7,17 @@ class DiagramFormat(str, Enum):
     PNG = "png"
     HTML = "html"
 
+class HistoryMessage(BaseModel):
+    role: str  # "user" or "assistant"
+    content: str
+
 class ChatMessage(BaseModel):
     content: str
     current_yaml: Optional[str] = None
     timestamp: Optional[str] = None
     provider: Optional[str] = None
     model: Optional[str] = None
+    history: Optional[List[HistoryMessage]] = None  # Conversation history
 
 class CircuitRequest(BaseModel):
     yaml_content: str

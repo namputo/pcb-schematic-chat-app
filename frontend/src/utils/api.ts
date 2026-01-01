@@ -29,14 +29,9 @@ export function getApiUrl(): string {
     }
   }
 
-  // Third try: hardcoded Railway URL (based on current deployment)
-  const knownRailwayUrl = 'https://backend-production-1b94.up.railway.app';
-  console.log('Using known Railway URL:', knownRailwayUrl);
-  return knownRailwayUrl;
-
   // Final fallback: localhost for development
-  // console.log('Falling back to localhost for development');
-  // return 'http://localhost:8000';
+  console.log('Falling back to localhost for development');
+  return 'http://localhost:8000';
 }
 
 /**

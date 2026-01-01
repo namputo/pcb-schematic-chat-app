@@ -14,6 +14,14 @@ from services.schemdraw_service import SchemdrawService
 from services.llm_service import LLMService
 from models.schemas import ChatMessage, CircuitRequest, CircuitResponse
 
+# Try to import the new WireViz Schematic service
+try:
+    from services.wireviz_schematic_service import WireVizSchematicService
+    WIREVIZ_SCHEMATIC_AVAILABLE = True
+except ImportError as e:
+    WIREVIZ_SCHEMATIC_AVAILABLE = False
+    print(f"WireViz Schematic service not available: {e}")
+
 load_dotenv()
 
 # Rate limiting
@@ -31,8 +39,14 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Services
-schemdraw_service = SchemdrawService()
+# Services - use WireViz Schematic if available, fallback to Schemdraw
+if WIREVIZ_SCHEMATIC_AVAILABLE:
+    diagram_service = WireVizSchematicService()
+    print("Using WireViz Schematic service for diagram generation")
+else:
+    diagram_service = SchemdrawService()
+    print("Using Schemdraw service for diagram generation (fallback)")
+
 llm_service = LLMService()
 
 # WebSocket connections
@@ -63,18 +77,24 @@ async def root():
     return {"message": "PCB Schematic Chat App API"}
 
 @app.post("/api/chat")
-@limiter.limit("10/minute")
+@limiter.limit("60/minute")
 async def chat_endpoint(request: Request, message: ChatMessage):
     """Process chat message and return LLM response with Circuit YAML"""
     try:
+        print(f"Chat request - content: {message.content[:50]}..., history_len: {len(message.history) if message.history else 0}")
         response = await llm_service.process_message(
-            message.content, 
+            message.content,
             message.current_yaml,
             getattr(message, 'provider', None),
-            getattr(message, 'model', None)
+            getattr(message, 'model', None),
+            message.history  # Pass conversation history
         )
+        print(f"Chat response - content_len: {len(response.content)}, has_yaml: {response.yaml_generated is not None}")
         return {"response": response}
     except Exception as e:
+        import traceback
+        print(f"Chat endpoint error: {str(e)}")
+        print(traceback.format_exc())
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.get("/api/models")
@@ -119,7 +139,7 @@ async def set_model(model_config: dict):
 async def generate_diagram(request: Request, circuit_request: CircuitRequest):
     """Generate circuit diagram from YAML"""
     try:
-        result = await schemdraw_service.generate_diagram(circuit_request.yaml_content, circuit_request.format)
+        result = await diagram_service.generate_diagram(circuit_request.yaml_content, circuit_request.format)
         return result
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
@@ -136,7 +156,7 @@ async def websocket_endpoint(websocket: WebSocket):
                 # Process YAML and generate diagram
                 yaml_content = message_data["content"]
                 try:
-                    result = await schemdraw_service.generate_diagram(yaml_content)
+                    result = await diagram_service.generate_diagram(yaml_content)
                     await manager.send_personal_message(
                         json.dumps({
                             "type": "diagram_update",
