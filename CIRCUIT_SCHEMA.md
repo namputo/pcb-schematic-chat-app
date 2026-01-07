@@ -41,6 +41,70 @@ components:
 - `battery` - Batteries
 - `fuse` - Fuses
 - `crystal` - Crystals/oscillators
+- `label` - **Net labels (special component)** - See section below
+
+#### Label Components (Special)
+
+**Labels are a special component type** for creating clean, professional schematics. They work like net labels in KiCad, Eagle, and other professional schematic tools.
+
+**Key Properties:**
+- **Can appear multiple times** in a schematic (unlike regular components which appear once)
+- All instances of the same label are **electrically connected**
+- **No pins** - labels are single connection points
+- **Global scope** - all labels with the same name are part of the same net
+
+**When to use Labels:**
+- Power distribution (VCC, 3V3, 5V, etc.) connecting to multiple components
+- Ground connections (GND, DGND, AGND)
+- Clock or reset signals shared across many ICs
+- Any connection that would create visual clutter with long wires
+
+**Example - Label Definition:**
+```yaml
+components:
+  VCC:
+    type: label
+    value: "+5V"  # Optional display text (defaults to component name)
+
+  GND:
+    type: label
+```
+
+**Example - Label Usage in Nets:**
+```yaml
+nets:
+  power_to_ic1:
+    connections: [VCC, U1.VCC]  # VCC label appears here
+
+  power_to_ic2:
+    connections: [VCC, U2.VCC]  # Same VCC label appears again
+
+  ground_from_ic1:
+    connections: [U1.GND, GND]  # GND label appears here
+
+  ground_from_ic2:
+    connections: [U2.GND, GND]  # GND label appears again
+```
+
+**Visual Result:**
+- VCC label appears twice (near U1 and U2), both electrically connected
+- GND label appears twice (near U1 and U2), both electrically connected
+- Much cleaner than drawing long wires across the schematic
+
+**Comparison:**
+
+*Without Labels (cluttered):*
+```
+VIN+ ──────┬─────────┬───── U1.VCC
+           │         │
+           └─────────┴───── U2.VCC
+```
+
+*With Labels (clean):*
+```
+VIN+ ─── VCC         VCC ─── U1.VCC
+                     VCC ─── U2.VCC
+```
 
 ### 2. Nets (Connections)
 
@@ -207,24 +271,67 @@ nets:
       - GND
 ```
 
-## Component Pin Naming Conventions
+## Component Pin Numbering (IMPORTANT)
 
-### Standard Pins
-- Resistors, Capacitors, Inductors: `['1', '2']`
-- Diodes, LEDs: `['anode', 'cathode']` or `['A', 'K']`
-- Transistors (BJT): `['B', 'C', 'E']` or `['base', 'collector', 'emitter']`
-- MOSFETs: `['G', 'D', 'S']` or `['gate', 'drain', 'source']`
-- Voltage Sources: `['+', '-']` or `['pos', 'neg']`
+**Always use NUMBERS for pins**, matching datasheet conventions. Pin labels are for display only.
 
-### Custom Pins
-For ICs and complex components, use custom pin names matching the datasheet:
+### Standard Pin Numbers
+
+| Component Type | pins (IDs) | pinlabels (display) | Notes |
+|----------------|------------|---------------------|-------|
+| Resistor, Capacitor, Inductor | `[1, 2]` | `[1, 2]` | Two terminals |
+| Diode, LED, Zener | `[1, 2]` | `[A, K]` | 1=anode, 2=cathode |
+| Battery, Voltage Source | `[1, 2]` | `[+, -]` | 1=positive, 2=negative |
+| NPN/PNP Transistor | `[1, 2, 3]` | `[B, C, E]` | Base, Collector, Emitter |
+| NMOS/PMOS | `[1, 2, 3]` | `[G, D, S]` | Gate, Drain, Source |
+
+### IC Components
+
+For ICs, specify `pins` (numbers) and `pinlabels` (names):
+
 ```yaml
 components:
+  # 555 Timer
   U1:
-    type: ic
-    description: 555 Timer
-    pins: ['GND', 'TRIG', 'OUT', 'RESET', 'CTRL', 'THR', 'DIS', 'VCC']
+    type: 555
+    value: NE555
+    pins: [1, 2, 3, 4, 5, 6, 7, 8]
+    pinlabels: [GND, TRIG, OUT, RESET, CTRL, THR, DIS, VCC]
+
+  # Op-Amp
+  U2:
+    type: opamp
+    value: LM358
+    pins: [1, 2, 3, 4, 5]
+    pinlabels: [OUT, IN-, IN+, V-, V+]
+
+  # Voltage Regulator
+  U3:
+    type: vreg
+    value: LM7805
+    pins: [1, 2, 3]
+    pinlabels: [IN, GND, OUT]
 ```
+
+### Connections Use Pin Numbers
+
+In nets, always reference by pin NUMBER:
+
+```yaml
+nets:
+  power_to_ic:
+    connections: [VCC, U1.8]    # VCC to IC pin 8
+  resistor_to_led:
+    connections: [R1.2, D1.1]   # R1 pin 2 to LED anode (pin 1)
+```
+
+### Pin Alias Support
+
+For convenience, these aliases are accepted in connections:
+- Diodes: `anode`→1, `cathode`→2, `A`→1, `K`→2
+- Batteries: `+`→1, `-`→2, `positive`→1, `negative`→2
+- Transistors: `B`→1, `C`→2, `E`→3 (NPN/PNP)
+- MOSFETs: `G`→1, `D`→2, `S`→3
 
 ## Best Practices
 

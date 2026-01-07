@@ -1,0 +1,365 @@
+metadata:
+  title: Electromagnetic Brake Driver (Single Channel)
+  description: |
+    36V pull-in / 12V hold brake driver with MOSFET switching.
+    Controlled by Raspberry Pi Pico via ULN2003A.
+
+components:
+  # ========== POWER INPUT SECTION ==========
+  J1:
+    type: connector
+    value: "36V Input"
+    pins: [1, 2]
+    pinlabels: ["+36V", "GND"]
+
+  J2:
+    type: connector
+    value: "12V Input"
+    pins: [1, 2]
+    pinlabels: ["+12V", "GND"]
+
+  J3:
+    type: connector
+    value: "5V Input"
+    pins: [1, 2]
+    pinlabels: ["+5V", "GND"]
+
+  # Power input labels
+  L_36V_IN:
+    type: label
+    value: "+36V"
+
+  L_12V_IN:
+    type: label
+    value: "+12V"
+
+  L_5V_IN:
+    type: label
+    value: "+5V"
+
+  L_GND_J1:
+    type: label
+    value: "GND"
+
+  L_GND_J2:
+    type: label
+    value: "GND"
+
+  L_GND_J3:
+    type: label
+    value: "GND"
+
+  # ========== LDO REGULATOR SECTION ==========
+  U4:
+    type: vreg
+    value: "AMS1117-3.3"
+    pins: [1, 2, 3]
+    pinlabels: ["IN", "GND", "OUT"]
+
+  C1:
+    type: capacitor_polarized
+    value: "10uF"
+    pins: [1, 2]
+    pinlabels: ["+", "-"]
+
+  C2:
+    type: capacitor_polarized
+    value: "10uF"
+    pins: [1, 2]
+    pinlabels: ["+", "-"]
+
+  C3:
+    type: capacitor
+    value: "100nF"
+    pins: [1, 2]
+
+  # LDO section labels
+  L_5V_LDO:
+    type: label
+    value: "+5V"
+
+  L_3V3_OUT:
+    type: label
+    value: "+3.3V"
+
+  L_GND_LDO:
+    type: label
+    value: "GND"
+
+  L_GND_C1:
+    type: label
+    value: "GND"
+
+  L_GND_C2:
+    type: label
+    value: "GND"
+
+  L_GND_C3:
+    type: label
+    value: "GND"
+
+  # ========== GPIO INPUT SECTION ==========
+  J4:
+    type: connector
+    value: "Pico GPIO"
+    pins: [1, 2, 3]
+    pinlabels: ["GPIO0", "GPIO2", "GND"]
+
+  L_GND_J4:
+    type: label
+    value: "GND"
+
+  # ========== ULN2003A DRIVER SECTION ==========
+  U1:
+    type: ic
+    value: "ULN2003A"
+    pins: [1, 3, 8, 9, 14, 16]
+    pinlabels: ["IN1", "IN3", "GND", "COM", "OUT3", "OUT1"]
+
+  L_GND_ULN:
+    type: label
+    value: "GND"
+
+  L_3V3_COM:
+    type: label
+    value: "+3.3V"
+
+  # ========== RELAY SECTION ==========
+  K1:
+    type: relay
+    value: "G5LE-14-DC3"
+    pins: [1, 2, 3, 4, 5]
+    pinlabels: ["Coil+", "Coil-", "NC", "NO", "COM"]
+
+  # Relay indicator LED
+  D5:
+    type: led
+    value: "Yellow"
+    pins: [1, 2]
+    pinlabels: ["A", "K"]
+
+  R1:
+    type: resistor
+    value: "1k"
+    pins: [1, 2]
+
+  L_3V3_RELAY:
+    type: label
+    value: "+3.3V"
+
+  # ========== BLOCKING DIODES SECTION ==========
+  D1:
+    type: diode
+    value: "SS56"
+    pins: [1, 2]
+    pinlabels: ["A", "K"]
+
+  D2:
+    type: diode
+    value: "SS56"
+    pins: [1, 2]
+    pinlabels: ["A", "K"]
+
+  L_36V_DIODE:
+    type: label
+    value: "+36V"
+
+  L_12V_DIODE:
+    type: label
+    value: "+12V"
+
+  # ========== SNUBBER SECTION ==========
+  R9:
+    type: resistor
+    value: "47"
+    pins: [1, 2]
+
+  R10:
+    type: resistor
+    value: "47"
+    pins: [1, 2]
+
+  C4:
+    type: capacitor
+    value: "100nF"
+    pins: [1, 2]
+
+  C5:
+    type: capacitor
+    value: "100nF"
+    pins: [1, 2]
+
+  L_GND_SNUB1:
+    type: label
+    value: "GND"
+
+  L_GND_SNUB2:
+    type: label
+    value: "GND"
+
+  # ========== OPTOCOUPLER SECTION ==========
+  U2:
+    type: ic
+    value: "PC817"
+    pins: [1, 2, 3, 4]
+    pinlabels: ["Anode", "Cathode", "Emitter", "Collector"]
+
+  R3:
+    type: resistor
+    value: "100"
+    pins: [1, 2]
+
+  L_3V3_OPTO:
+    type: label
+    value: "+3.3V"
+
+  L_12V_OPTO:
+    type: label
+    value: "+12V"
+
+  # ========== MOSFET DRIVER SECTION ==========
+  Q1:
+    type: nmos
+    value: "IRF540N"
+    pins: [1, 2, 3]
+    pinlabels: ["G", "D", "S"]
+
+  R5:
+    type: resistor
+    value: "10k"
+    pins: [1, 2]
+
+  R7:
+    type: resistor
+    value: "1k"
+    pins: [1, 2]
+
+  D7:
+    type: led
+    value: "Green"
+    pins: [1, 2]
+    pinlabels: ["A", "K"]
+
+  L_GND_GATE:
+    type: label
+    value: "GND"
+
+  L_GND_FET:
+    type: label
+    value: "GND"
+
+  L_GND_LED:
+    type: label
+    value: "GND"
+
+  # ========== BRAKE OUTPUT SECTION ==========
+  J5:
+    type: connector
+    value: "Brake 1"
+    pins: [1, 2]
+    pinlabels: ["B+", "B-"]
+
+nets:
+  # ----- Power Input Connections -----
+  j1_36v:
+    connections: [J1.1, L_36V_IN]
+  j1_gnd:
+    connections: [J1.2, L_GND_J1]
+
+  j2_12v:
+    connections: [J2.1, L_12V_IN]
+  j2_gnd:
+    connections: [J2.2, L_GND_J2]
+
+  j3_5v:
+    connections: [J3.1, L_5V_IN]
+  j3_gnd:
+    connections: [J3.2, L_GND_J3]
+
+  # ----- LDO Section -----
+  ldo_5v_in:
+    connections: [L_5V_LDO, C1.1, U4.1]
+  ldo_gnd:
+    connections: [U4.2, L_GND_LDO]
+  c1_gnd:
+    connections: [C1.2, L_GND_C1]
+  ldo_3v3_out:
+    connections: [U4.3, C2.1, C3.1, L_3V3_OUT]
+  c2_gnd:
+    connections: [C2.2, L_GND_C2]
+  c3_gnd:
+    connections: [C3.2, L_GND_C3]
+
+  # ----- GPIO Connections -----
+  j4_gnd:
+    connections: [J4.3, L_GND_J4]
+  gpio0_to_uln:
+    connections: [J4.1, U1.1]
+  gpio2_to_uln:
+    connections: [J4.2, U1.3]
+
+  # ----- ULN2003A Connections -----
+  uln_gnd:
+    connections: [U1.8, L_GND_ULN]
+  uln_com:
+    connections: [U1.9, L_3V3_COM]
+
+  # ----- Relay Coil Section -----
+  relay_coil_plus:
+    connections: [L_3V3_RELAY, K1.1]
+  relay_coil_minus:
+    connections: [U1.16, K1.2, D5.2]
+  relay_led:
+    connections: [L_3V3_RELAY, R1.1]
+  relay_led_anode:
+    connections: [R1.2, D5.1]
+
+  # ----- Blocking Diodes -----
+  diode_36v:
+    connections: [L_36V_DIODE, D1.1]
+  diode_36v_to_nc:
+    connections: [D1.2, K1.3, R9.1]
+
+  diode_12v:
+    connections: [L_12V_DIODE, D2.1]
+  diode_12v_to_no:
+    connections: [D2.2, K1.4, R10.1]
+
+  # ----- Snubbers -----
+  snub1:
+    connections: [R9.2, C4.1]
+  snub1_gnd:
+    connections: [C4.2, L_GND_SNUB1]
+
+  snub2:
+    connections: [R10.2, C5.1]
+  snub2_gnd:
+    connections: [C5.2, L_GND_SNUB2]
+
+  # ----- Relay COM to MOSFET Drain and Brake+ -----
+  relay_to_mosfet:
+    connections: [K1.5, Q1.2, J5.1]
+
+  # ----- Optocoupler Section -----
+  opto_vcc:
+    connections: [L_3V3_OPTO, R3.1]
+  opto_anode:
+    connections: [R3.2, U2.1]
+  opto_cathode:
+    connections: [U2.2, U1.14]
+  opto_collector:
+    connections: [U2.4, L_12V_OPTO]
+
+  # ----- MOSFET Gate Drive -----
+  gate_drive:
+    connections: [U2.3, Q1.1, R5.1, R7.1]
+  gate_pulldown:
+    connections: [R5.2, L_GND_GATE]
+  gate_led:
+    connections: [R7.2, D7.1]
+  gate_led_gnd:
+    connections: [D7.2, L_GND_LED]
+
+  # ----- MOSFET Source to Brake- and GND -----
+  mosfet_source_gnd:
+    connections: [Q1.3, J5.2, L_GND_FET]

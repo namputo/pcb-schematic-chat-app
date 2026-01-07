@@ -1,0 +1,30 @@
+metadata:
+  title: LED Circuit - Direct Connections
+  description: Simple LED circuit with battery and resistor using direct wire connections
+
+components:
+  BT1:
+    type: battery
+    value: 5V
+    description: Power source
+
+  R1:
+    type: resistor
+    value: 220
+    tolerance: 5%
+    description: Current limiting resistor
+
+  D1:
+    type: led
+    value: Red
+    description: Red LED indicator
+
+nets:
+  power:
+    connections: [BT1.+, R1.1]
+
+  led_drive:
+    connections: [R1.2, D1.anode]
+
+  ground:
+    connections: [D1.cathode, BT1.-]

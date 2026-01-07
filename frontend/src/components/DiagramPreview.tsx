@@ -242,16 +242,19 @@ export default function DiagramPreview({ yamlContent }: DiagramPreviewProps) {
                 <h3 className="font-semibold text-gray-200">Wiring Diagram</h3>
                 <p className="text-sm text-gray-300 mt-1">Generated from your YAML configuration</p>
               </div>
-              <div className="p-6">
+              <div className="p-6 overflow-auto">
                 {format === 'svg' && (
-                  <div className="flex justify-center">
-                    <div dangerouslySetInnerHTML={{ __html: diagramData }} />
+                  <div className="flex justify-center min-w-fit">
+                    <div
+                      className="[&>svg]:max-w-none [&>svg]:w-auto [&>svg]:h-auto"
+                      dangerouslySetInnerHTML={{ __html: diagramData }}
+                    />
                   </div>
                 )}
                 {format === 'png' && (
                   <div className="flex justify-center">
-                    <img 
-                      src={`data:image/png;base64,${diagramData}`} 
+                    <img
+                      src={`data:image/png;base64,${diagramData}`}
                       alt="Wiring diagram"
                       className="max-w-full h-auto rounded-lg shadow-sm"
                     />

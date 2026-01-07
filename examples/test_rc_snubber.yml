@@ -1,0 +1,41 @@
+# RC Snubber - Test for generic section support
+# Simple single-section test
+metadata:
+  title: RC Snubber
+  sections:
+    snubber: "RC Snubber Network"
+
+components:
+  J1:
+    type: connector
+    value: "Input"
+    pins: [1, 2]
+    section: snubber
+
+  R1:
+    type: resistor
+    value: "47"
+    footprint: "Resistor_SMD:R_1206_3216Metric"
+    section: snubber
+    description: "Snubber resistor"
+
+  C1:
+    type: capacitor
+    value: "100nF"
+    footprint: "Capacitor_SMD:C_1206_3216Metric"
+    section: snubber
+    description: "Snubber capacitor"
+
+  J2:
+    type: connector
+    value: "Output"
+    pins: [1, 2]
+    section: snubber
+
+nets:
+  input_high:
+    connections: [J1.1, R1.1]
+  snubber_mid:
+    connections: [R1.2, C1.1, J2.1]
+  ground:
+    connections: [J1.2, C1.2, J2.2]

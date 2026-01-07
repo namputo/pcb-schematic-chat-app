@@ -1,0 +1,363 @@
+metadata:
+  title: Pico Servo Fan Controller
+  description: |
+    Raspberry Pi Pico 2W carrier board with:
+    - 3x servo outputs (Tower Pro micro)
+    - 2x 4-wire fan control (one with MOSFET power switch)
+    - 12V to 5V LDO for servos
+    - 5V rail monitoring via ADC
+  sections:
+    power: Power Supply
+    pico: Pico Socket
+    servo: Servo Outputs
+    fan1: Fan 1 (MOSFET Switched)
+    fan2: Fan 2 (Direct PWM)
+
+components:
+  # ========== POWER INPUT SECTION ==========
+  J1:
+    type: connector
+    value: "12V Input"
+    pins: [1, 2]
+    pinlabels: ["+12V", "GND"]
+    section: power
+
+  L_12V:
+    type: label
+    value: "+12V"
+    section: power
+
+  L_GND:
+    type: label
+    value: "GND"
+    section: power
+
+  # ========== LDO 12V to 5V ==========
+  U1:
+    type: vreg
+    value: "LM2940-5.0"
+    pins: [1, 2, 3]
+    pinlabels: ["IN", "GND", "OUT"]
+    section: power
+
+  C1:
+    type: capacitor_polarized
+    value: "100uF"
+    pins: [1, 2]
+    pinlabels: ["+", "-"]
+    section: power
+
+  C2:
+    type: capacitor
+    value: "100nF"
+    pins: [1, 2]
+    section: power
+
+  C3:
+    type: capacitor_polarized
+    value: "100uF"
+    pins: [1, 2]
+    pinlabels: ["+", "-"]
+    section: power
+
+  C4:
+    type: capacitor
+    value: "100nF"
+    pins: [1, 2]
+    section: power
+
+  L_5V_SERVO:
+    type: label
+    value: "+5V_SERVO"
+    section: power
+
+  # ========== 5V RAIL MONITOR (ADC) ==========
+  R1:
+    type: resistor
+    value: "10k"
+    pins: [1, 2]
+    section: power
+
+  R2:
+    type: resistor
+    value: "10k"
+    pins: [1, 2]
+    section: power
+
+  L_ADC_SERVO:
+    type: label
+    value: "ADC_5V_MON"
+    section: power
+
+  # ========== PICO SOCKET ==========
+  # Left header (pins 1-20)
+  J2:
+    type: connector
+    value: "Pico Left"
+    pins: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+    pinlabels: ["GP0", "GP1", "GND", "GP2", "GP3", "GP4", "GP5", "GND", "GP6", "GP7", "GP8", "GP9", "GND", "GP10", "GP11", "GP12", "GP13", "GND", "GP14", "GP15"]
+    section: pico
+
+  # Right header (pins 21-40)
+  J3:
+    type: connector
+    value: "Pico Right"
+    pins: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+    pinlabels: ["GP16", "GP17", "GND", "GP18", "GP19", "GP20", "GP21", "GND", "GP22", "RUN", "GP26_ADC0", "GP27_ADC1", "GND_ADC", "GP28_ADC2", "ADC_VREF", "3V3", "3V3_EN", "GND", "VSYS", "VBUS"]
+    section: pico
+
+  L_PICO_GND:
+    type: label
+    value: "GND"
+    section: pico
+
+  # ========== SERVO CONNECTORS ==========
+  J4:
+    type: connector
+    value: "Servo 1"
+    pins: [1, 2, 3]
+    pinlabels: ["GND", "5V", "SIG"]
+    section: servo
+
+  J5:
+    type: connector
+    value: "Servo 2"
+    pins: [1, 2, 3]
+    pinlabels: ["GND", "5V", "SIG"]
+    section: servo
+
+  J6:
+    type: connector
+    value: "Servo 3"
+    pins: [1, 2, 3]
+    pinlabels: ["GND", "5V", "SIG"]
+    section: servo
+
+  L_5V_S1:
+    type: label
+    value: "+5V_SERVO"
+    section: servo
+
+  L_5V_S2:
+    type: label
+    value: "+5V_SERVO"
+    section: servo
+
+  L_5V_S3:
+    type: label
+    value: "+5V_SERVO"
+    section: servo
+
+  L_GND_S1:
+    type: label
+    value: "GND"
+    section: servo
+
+  L_GND_S2:
+    type: label
+    value: "GND"
+    section: servo
+
+  L_GND_S3:
+    type: label
+    value: "GND"
+    section: servo
+
+  L_SERVO1_SIG:
+    type: label
+    value: "SERVO1_PWM"
+    section: servo
+
+  L_SERVO2_SIG:
+    type: label
+    value: "SERVO2_PWM"
+    section: servo
+
+  L_SERVO3_SIG:
+    type: label
+    value: "SERVO3_PWM"
+    section: servo
+
+  # ========== FAN 1 (MOSFET SWITCHED) ==========
+  # PC817 Optocoupler for isolation
+  U2:
+    type: ic
+    value: "PC817"
+    pins: [1, 2, 3, 4]
+    pinlabels: ["Anode", "Cathode", "Emitter", "Collector"]
+    section: fan1
+
+  R3:
+    type: resistor
+    value: "330"
+    pins: [1, 2]
+    section: fan1
+
+  # MOSFET for 12V switching
+  Q1:
+    type: nmos
+    value: "IRLZ44N"
+    pins: [1, 2, 3]
+    pinlabels: ["G", "D", "S"]
+    section: fan1
+
+  R4:
+    type: resistor
+    value: "10k"
+    pins: [1, 2]
+    section: fan1
+
+  # Fan 1 connector (4-wire)
+  J7:
+    type: connector
+    value: "Fan 1 (4-wire)"
+    pins: [1, 2, 3, 4]
+    pinlabels: ["GND", "12V", "TACH", "PWM"]
+    section: fan1
+
+  L_12V_FAN1:
+    type: label
+    value: "+12V"
+    section: fan1
+
+  L_GND_FAN1:
+    type: label
+    value: "GND"
+    section: fan1
+
+  L_FAN1_CTRL:
+    type: label
+    value: "FAN1_MOSFET_CTRL"
+    section: fan1
+
+  L_FAN1_PWM:
+    type: label
+    value: "FAN1_PWM"
+    section: fan1
+
+  L_FAN1_TACH:
+    type: label
+    value: "FAN1_TACH"
+    section: fan1
+
+  L_3V3_OPTO1:
+    type: label
+    value: "+3V3"
+    section: fan1
+
+  # ========== FAN 2 (DIRECT PWM) ==========
+  J8:
+    type: connector
+    value: "Fan 2 (4-wire)"
+    pins: [1, 2, 3, 4]
+    pinlabels: ["GND", "12V", "TACH", "PWM"]
+    section: fan2
+
+  L_12V_FAN2:
+    type: label
+    value: "+12V"
+    section: fan2
+
+  L_GND_FAN2:
+    type: label
+    value: "GND"
+    section: fan2
+
+  L_FAN2_PWM:
+    type: label
+    value: "FAN2_PWM"
+    section: fan2
+
+  L_FAN2_TACH:
+    type: label
+    value: "FAN2_TACH"
+    section: fan2
+
+nets:
+  # ===== POWER INPUT =====
+  j1_12v:
+    connections: [J1.1, L_12V]
+  j1_gnd:
+    connections: [J1.2, L_GND]
+
+  # ===== LDO SECTION =====
+  ldo_in:
+    connections: [L_12V, C1.1, C2.1, U1.1]
+  ldo_in_gnd:
+    connections: [C1.2, C2.2, L_GND]
+  ldo_gnd:
+    connections: [U1.2, L_GND]
+  ldo_out:
+    connections: [U1.3, C3.1, C4.1, L_5V_SERVO, R1.1]
+  ldo_out_gnd:
+    connections: [C3.2, C4.2, L_GND]
+
+  # ===== 5V MONITORING =====
+  adc_divider:
+    connections: [R1.2, R2.1, L_ADC_SERVO]
+  adc_gnd:
+    connections: [R2.2, L_GND]
+
+  # ===== PICO GND =====
+  pico_gnd_left:
+    connections: [J2.3, J2.8, J2.13, J2.18, L_PICO_GND]
+
+  # ===== SERVO 1 (GP2) =====
+  servo1_gnd:
+    connections: [J4.1, L_GND_S1]
+  servo1_5v:
+    connections: [J4.2, L_5V_S1]
+  servo1_sig:
+    connections: [J4.3, L_SERVO1_SIG]
+
+  # ===== SERVO 2 (GP3) =====
+  servo2_gnd:
+    connections: [J5.1, L_GND_S2]
+  servo2_5v:
+    connections: [J5.2, L_5V_S2]
+  servo2_sig:
+    connections: [J5.3, L_SERVO2_SIG]
+
+  # ===== SERVO 3 (GP4) =====
+  servo3_gnd:
+    connections: [J6.1, L_GND_S3]
+  servo3_5v:
+    connections: [J6.2, L_5V_S3]
+  servo3_sig:
+    connections: [J6.3, L_SERVO3_SIG]
+
+  # ===== FAN 1 MOSFET DRIVER =====
+  opto1_vcc:
+    connections: [L_3V3_OPTO1, R3.1]
+  opto1_anode:
+    connections: [R3.2, U2.1]
+  opto1_cathode:
+    connections: [U2.2, L_FAN1_CTRL]
+  opto1_emitter:
+    connections: [U2.3, L_GND_FAN1]
+  opto1_collector:
+    connections: [U2.4, Q1.1, R4.1]
+  gate1_pulldown:
+    connections: [R4.2, L_GND_FAN1]
+  mosfet1_source:
+    connections: [Q1.3, L_GND_FAN1]
+  mosfet1_drain:
+    connections: [Q1.2, J7.2]
+
+  # ===== FAN 1 CONNECTOR =====
+  fan1_gnd:
+    connections: [J7.1, L_GND_FAN1]
+  fan1_tach:
+    connections: [J7.3, L_FAN1_TACH]
+  fan1_pwm:
+    connections: [J7.4, L_FAN1_PWM]
+
+  # ===== FAN 2 (DIRECT) =====
+  fan2_gnd:
+    connections: [J8.1, L_GND_FAN2]
+  fan2_12v:
+    connections: [J8.2, L_12V_FAN2]
+  fan2_tach:
+    connections: [J8.3, L_FAN2_TACH]
+  fan2_pwm:
+    connections: [J8.4, L_FAN2_PWM]

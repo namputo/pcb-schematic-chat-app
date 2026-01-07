@@ -1,0 +1,789 @@
+metadata:
+  title: Triple Brake Driver Improved Gate
+  description: |
+    Triple electromagnetic brake driver with improved gate driver circuit.
+    CH1 & CH2: 36V pull-in / 12V hold with relay switching
+    CH3: 12V only (no relay)
+    Gate driver: Voltage divider + speed-up diode for faster MOSFET switching
+  sections:
+    power: Power Input & Filtering
+    control: Control Interface
+    ch1: Channel 1 (36V/12V)
+    ch2: Channel 2 (36V/12V)
+    ch3: Channel 3 (12V only)
+
+components:
+  # ========== POWER INPUT ==========
+  J1:
+    type: connector
+    value: "Screw Terminal 3P"
+    pins: [1, 2, 3]
+    pinlabels: ["+36V", "+12V", "GND"]
+    footprint: "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3_1x03_P5.00mm_Horizontal"
+    section: power
+
+  J2:
+    type: connector
+    value: "Screw Terminal 2P"
+    pins: [1, 2]
+    pinlabels: ["+3.3V", "GND"]
+    footprint: "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal"
+    section: power
+
+  # Input filter capacitors
+  C1:
+    type: capacitor_polarized
+    value: "100uF/50V"
+    pins: [1, 2]
+    pinlabels: ["+", "-"]
+    footprint: "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm"
+    mpn: "ECA-1HM101"
+    section: power
+
+  C2:
+    type: capacitor
+    value: "100nF/50V"
+    pins: [1, 2]
+    footprint: "Capacitor_SMD:C_0805_2012Metric"
+    mpn: "CC0805KRX7R9BB104"
+    section: power
+
+  C3:
+    type: capacitor_polarized
+    value: "100uF/25V"
+    pins: [1, 2]
+    pinlabels: ["+", "-"]
+    footprint: "Capacitor_THT:CP_Radial_D6.3mm_P2.50mm"
+    mpn: "ECA-1EM101"
+    section: power
+
+  C4:
+    type: capacitor
+    value: "100nF/25V"
+    pins: [1, 2]
+    footprint: "Capacitor_SMD:C_0805_2012Metric"
+    mpn: "CC0805KRX7R9BB104"
+    section: power
+
+  # Power labels
+  L_36V:
+    type: label
+    value: "+36V"
+    section: power
+
+  L_12V:
+    type: label
+    value: "+12V"
+    section: power
+
+  L_3V3:
+    type: label
+    value: "+3V3"
+    section: power
+
+  L_GND:
+    type: label
+    value: "GND"
+    section: power
+
+  # ========== CONTROL INTERFACE ==========
+  J3:
+    type: connector
+    value: "Pin Header 1x6"
+    pins: [1, 2, 3, 4, 5, 6]
+    pinlabels: ["GPIO_K1", "GPIO_K2", "GPIO_CH1", "GPIO_CH2", "GPIO_CH3", "GND"]
+    footprint: "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical"
+    section: control
+
+  # ULN2003A for relay drive
+  U1:
+    type: ic
+    value: "ULN2003A"
+    pins: [1, 2, 8, 9, 15, 16]
+    pinlabels: ["IN1", "IN2", "GND", "COM", "OUT2", "OUT1"]
+    footprint: "Package_DIP:DIP-16_W7.62mm"
+    mpn: "ULN2003AN"
+    section: control
+
+  L_GND_ULN:
+    type: label
+    value: "GND"
+    section: control
+
+  L_3V3_ULN:
+    type: label
+    value: "+3V3"
+    section: control
+
+  # ========== CHANNEL 1 (36V/12V with Relay) ==========
+  # Relay for voltage switching
+  K1:
+    type: relay
+    value: "G5LE-14-DC3"
+    pins: [1, 2, 3, 4, 5]
+    pinlabels: ["Coil+", "NO", "COM", "NC", "Coil-"]
+    footprint: "Relay_THT:Relay_SPDT_Omron-G5LE-1"
+    mpn: "G5LE-14-DC3"
+    section: ch1
+
+  # Relay indicator LED
+  D1:
+    type: led
+    value: "Yellow"
+    pins: [1, 2]
+    pinlabels: ["A", "K"]
+    footprint: "LED_SMD:LED_0805_2012Metric"
+    mpn: "150080YS75000"
+    section: ch1
+
+  R1:
+    type: resistor
+    value: "1k"
+    pins: [1, 2]
+    footprint: "Resistor_SMD:R_0805_2012Metric"
+    mpn: "RC0805FR-071KL"
+    section: ch1
+
+  # PC817 Optocoupler
+  U2:
+    type: ic
+    value: "PC817"
+    pins: [1, 2, 3, 4]
+    pinlabels: ["Anode", "Cathode", "Emitter", "Collector"]
+    footprint: "Package_DIP:DIP-4_W7.62mm"
+    mpn: "PC817X2NIP0F"
+    section: ch1
+
+  # Opto LED current limit (3.3V - 1.2V) / 5mA = 420 ohm
+  R2:
+    type: resistor
+    value: "470"
+    pins: [1, 2]
+    footprint: "Resistor_SMD:R_0805_2012Metric"
+    mpn: "RC0805FR-07470RL"
+    section: ch1
+
+  # Voltage divider - top resistor (from 12V to opto collector)
+  R3:
+    type: resistor
+    value: "4.7k"
+    pins: [1, 2]
+    footprint: "Resistor_SMD:R_0805_2012Metric"
+    mpn: "RC0805FR-074K7L"
+    section: ch1
+
+  # Voltage divider - bottom resistor
+  R4:
+    type: resistor
+    value: "10k"
+    pins: [1, 2]
+    footprint: "Resistor_SMD:R_0805_2012Metric"
+    mpn: "RC0805FR-0710KL"
+    section: ch1
+
+  # Speed-up diode (Schottky for fast switching)
+  D2:
+    type: diode
+    value: "1N5819"
+    pins: [1, 2]
+    pinlabels: ["A", "K"]
+    footprint: "Diode_SMD:D_SMA"
+    mpn: "1N5819HW-7-F"
+    section: ch1
+
+  # Gate series resistor (limits dV/dt)
+  R5:
+    type: resistor
+    value: "100"
+    pins: [1, 2]
+    footprint: "Resistor_SMD:R_0805_2012Metric"
+    mpn: "RC0805FR-07100RL"
+    section: ch1
+
+  # Gate pull-down resistor
+  R6:
+    type: resistor
+    value: "10k"
+    pins: [1, 2]
+    footprint: "Resistor_SMD:R_0805_2012Metric"
+    mpn: "RC0805FR-0710KL"
+    section: ch1
+
+  # Gate indicator LED + resistor
+  R7:
+    type: resistor
+    value: "1k"
+    pins: [1, 2]
+    footprint: "Resistor_SMD:R_0805_2012Metric"
+    mpn: "RC0805FR-071KL"
+    section: ch1
+
+  D3:
+    type: led
+    value: "Green"
+    pins: [1, 2]
+    pinlabels: ["A", "K"]
+    footprint: "LED_SMD:LED_0805_2012Metric"
+    mpn: "150080GS75000"
+    section: ch1
+
+  # Power MOSFET
+  Q1:
+    type: nmos
+    value: "IRF540N"
+    pins: [1, 2, 3]
+    pinlabels: ["G", "D", "S"]
+    footprint: "Package_TO_SOT_THT:TO-220-3_Vertical"
+    mpn: "IRF540NPBF"
+    section: ch1
+
+  # Flyback diode
+  D4:
+    type: diode
+    value: "SS56"
+    pins: [1, 2]
+    pinlabels: ["A", "K"]
+    footprint: "Diode_SMD:D_SMC"
+    mpn: "SS56-E3/57T"
+    section: ch1
+
+  # Snubber
+  R8:
+    type: resistor
+    value: "47"
+    pins: [1, 2]
+    footprint: "Resistor_SMD:R_1206_3216Metric"
+    mpn: "RC1206FR-0747RL"
+    section: ch1
+
+  C5:
+    type: capacitor
+    value: "100nF/100V"
+    pins: [1, 2]
+    footprint: "Capacitor_SMD:C_1206_3216Metric"
+    mpn: "CC1206KKX7R0BB104"
+    section: ch1
+
+  # Brake output
+  J4:
+    type: connector
+    value: "Screw Terminal 2P"
+    pins: [1, 2]
+    pinlabels: ["B1+", "B1-"]
+    footprint: "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal"
+    section: ch1
+
+  # CH1 labels
+  L_36V_CH1:
+    type: label
+    value: "+36V"
+    section: ch1
+
+  L_12V_CH1:
+    type: label
+    value: "+12V"
+    section: ch1
+
+  L_3V3_CH1:
+    type: label
+    value: "+3V3"
+    section: ch1
+
+  L_GND_CH1:
+    type: label
+    value: "GND"
+    section: ch1
+
+  L_CH1_CTRL:
+    type: label
+    value: "CH1_CTRL"
+    section: ch1
+
+  # ========== CHANNEL 2 (36V/12V with Relay) ==========
+  K2:
+    type: relay
+    value: "G5LE-14-DC3"
+    pins: [1, 2, 3, 4, 5]
+    pinlabels: ["Coil+", "NO", "COM", "NC", "Coil-"]
+    footprint: "Relay_THT:Relay_SPDT_Omron-G5LE-1"
+    mpn: "G5LE-14-DC3"
+    section: ch2
+
+  D5:
+    type: led
+    value: "Yellow"
+    pins: [1, 2]
+    pinlabels: ["A", "K"]
+    footprint: "LED_SMD:LED_0805_2012Metric"
+    mpn: "150080YS75000"
+    section: ch2
+
+  R9:
+    type: resistor
+    value: "1k"
+    pins: [1, 2]
+    footprint: "Resistor_SMD:R_0805_2012Metric"
+    mpn: "RC0805FR-071KL"
+    section: ch2
+
+  U3:
+    type: ic
+    value: "PC817"
+    pins: [1, 2, 3, 4]
+    pinlabels: ["Anode", "Cathode", "Emitter", "Collector"]
+    footprint: "Package_DIP:DIP-4_W7.62mm"
+    mpn: "PC817X2NIP0F"
+    section: ch2
+
+  R10:
+    type: resistor
+    value: "470"
+    pins: [1, 2]
+    footprint: "Resistor_SMD:R_0805_2012Metric"
+    mpn: "RC0805FR-07470RL"
+    section: ch2
+
+  R11:
+    type: resistor
+    value: "4.7k"
+    pins: [1, 2]
+    footprint: "Resistor_SMD:R_0805_2012Metric"
+    mpn: "RC0805FR-074K7L"
+    section: ch2
+
+  R12:
+    type: resistor
+    value: "10k"
+    pins: [1, 2]
+    footprint: "Resistor_SMD:R_0805_2012Metric"
+    mpn: "RC0805FR-0710KL"
+    section: ch2
+
+  D6:
+    type: diode
+    value: "1N5819"
+    pins: [1, 2]
+    pinlabels: ["A", "K"]
+    footprint: "Diode_SMD:D_SMA"
+    mpn: "1N5819HW-7-F"
+    section: ch2
+
+  R13:
+    type: resistor
+    value: "100"
+    pins: [1, 2]
+    footprint: "Resistor_SMD:R_0805_2012Metric"
+    mpn: "RC0805FR-07100RL"
+    section: ch2
+
+  R14:
+    type: resistor
+    value: "10k"
+    pins: [1, 2]
+    footprint: "Resistor_SMD:R_0805_2012Metric"
+    mpn: "RC0805FR-0710KL"
+    section: ch2
+
+  R15:
+    type: resistor
+    value: "1k"
+    pins: [1, 2]
+    footprint: "Resistor_SMD:R_0805_2012Metric"
+    mpn: "RC0805FR-071KL"
+    section: ch2
+
+  D7:
+    type: led
+    value: "Green"
+    pins: [1, 2]
+    pinlabels: ["A", "K"]
+    footprint: "LED_SMD:LED_0805_2012Metric"
+    mpn: "150080GS75000"
+    section: ch2
+
+  Q2:
+    type: nmos
+    value: "IRF540N"
+    pins: [1, 2, 3]
+    pinlabels: ["G", "D", "S"]
+    footprint: "Package_TO_SOT_THT:TO-220-3_Vertical"
+    mpn: "IRF540NPBF"
+    section: ch2
+
+  D8:
+    type: diode
+    value: "SS56"
+    pins: [1, 2]
+    pinlabels: ["A", "K"]
+    footprint: "Diode_SMD:D_SMC"
+    mpn: "SS56-E3/57T"
+    section: ch2
+
+  R16:
+    type: resistor
+    value: "47"
+    pins: [1, 2]
+    footprint: "Resistor_SMD:R_1206_3216Metric"
+    mpn: "RC1206FR-0747RL"
+    section: ch2
+
+  C6:
+    type: capacitor
+    value: "100nF/100V"
+    pins: [1, 2]
+    footprint: "Capacitor_SMD:C_1206_3216Metric"
+    mpn: "CC1206KKX7R0BB104"
+    section: ch2
+
+  J5:
+    type: connector
+    value: "Screw Terminal 2P"
+    pins: [1, 2]
+    pinlabels: ["B2+", "B2-"]
+    footprint: "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal"
+    section: ch2
+
+  L_36V_CH2:
+    type: label
+    value: "+36V"
+    section: ch2
+
+  L_12V_CH2:
+    type: label
+    value: "+12V"
+    section: ch2
+
+  L_3V3_CH2:
+    type: label
+    value: "+3V3"
+    section: ch2
+
+  L_GND_CH2:
+    type: label
+    value: "GND"
+    section: ch2
+
+  L_CH2_CTRL:
+    type: label
+    value: "CH2_CTRL"
+    section: ch2
+
+  # ========== CHANNEL 3 (12V only, no relay) ==========
+  U4:
+    type: ic
+    value: "PC817"
+    pins: [1, 2, 3, 4]
+    pinlabels: ["Anode", "Cathode", "Emitter", "Collector"]
+    footprint: "Package_DIP:DIP-4_W7.62mm"
+    mpn: "PC817X2NIP0F"
+    section: ch3
+
+  R17:
+    type: resistor
+    value: "470"
+    pins: [1, 2]
+    footprint: "Resistor_SMD:R_0805_2012Metric"
+    mpn: "RC0805FR-07470RL"
+    section: ch3
+
+  R18:
+    type: resistor
+    value: "4.7k"
+    pins: [1, 2]
+    footprint: "Resistor_SMD:R_0805_2012Metric"
+    mpn: "RC0805FR-074K7L"
+    section: ch3
+
+  R19:
+    type: resistor
+    value: "10k"
+    pins: [1, 2]
+    footprint: "Resistor_SMD:R_0805_2012Metric"
+    mpn: "RC0805FR-0710KL"
+    section: ch3
+
+  D9:
+    type: diode
+    value: "1N5819"
+    pins: [1, 2]
+    pinlabels: ["A", "K"]
+    footprint: "Diode_SMD:D_SMA"
+    mpn: "1N5819HW-7-F"
+    section: ch3
+
+  R20:
+    type: resistor
+    value: "100"
+    pins: [1, 2]
+    footprint: "Resistor_SMD:R_0805_2012Metric"
+    mpn: "RC0805FR-07100RL"
+    section: ch3
+
+  R21:
+    type: resistor
+    value: "10k"
+    pins: [1, 2]
+    footprint: "Resistor_SMD:R_0805_2012Metric"
+    mpn: "RC0805FR-0710KL"
+    section: ch3
+
+  R22:
+    type: resistor
+    value: "1k"
+    pins: [1, 2]
+    footprint: "Resistor_SMD:R_0805_2012Metric"
+    mpn: "RC0805FR-071KL"
+    section: ch3
+
+  D10:
+    type: led
+    value: "Green"
+    pins: [1, 2]
+    pinlabels: ["A", "K"]
+    footprint: "LED_SMD:LED_0805_2012Metric"
+    mpn: "150080GS75000"
+    section: ch3
+
+  Q3:
+    type: nmos
+    value: "IRF540N"
+    pins: [1, 2, 3]
+    pinlabels: ["G", "D", "S"]
+    footprint: "Package_TO_SOT_THT:TO-220-3_Vertical"
+    mpn: "IRF540NPBF"
+    section: ch3
+
+  D11:
+    type: diode
+    value: "SS56"
+    pins: [1, 2]
+    pinlabels: ["A", "K"]
+    footprint: "Diode_SMD:D_SMC"
+    mpn: "SS56-E3/57T"
+    section: ch3
+
+  R23:
+    type: resistor
+    value: "47"
+    pins: [1, 2]
+    footprint: "Resistor_SMD:R_1206_3216Metric"
+    mpn: "RC1206FR-0747RL"
+    section: ch3
+
+  C7:
+    type: capacitor
+    value: "100nF/100V"
+    pins: [1, 2]
+    footprint: "Capacitor_SMD:C_1206_3216Metric"
+    mpn: "CC1206KKX7R0BB104"
+    section: ch3
+
+  J6:
+    type: connector
+    value: "Screw Terminal 2P"
+    pins: [1, 2]
+    pinlabels: ["B3+", "B3-"]
+    footprint: "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal"
+    section: ch3
+
+  L_12V_CH3:
+    type: label
+    value: "+12V"
+    section: ch3
+
+  L_3V3_CH3:
+    type: label
+    value: "+3V3"
+    section: ch3
+
+  L_GND_CH3:
+    type: label
+    value: "GND"
+    section: ch3
+
+  L_CH3_CTRL:
+    type: label
+    value: "CH3_CTRL"
+    section: ch3
+
+nets:
+  # ===== POWER INPUT =====
+  pwr_36v:
+    connections: [J1.1, C1.1, L_36V]
+  pwr_36v_gnd:
+    connections: [C1.2, L_GND]
+  pwr_12v:
+    connections: [J1.2, C3.1, C4.1, L_12V]
+  pwr_12v_gnd:
+    connections: [C3.2, C4.2, L_GND]
+  pwr_gnd:
+    connections: [J1.3, C2.1, L_GND]
+  pwr_36v_filt:
+    connections: [C2.2, L_36V]
+  pwr_3v3:
+    connections: [J2.1, L_3V3]
+  pwr_3v3_gnd:
+    connections: [J2.2, L_GND]
+
+  # ===== CONTROL INTERFACE =====
+  ctrl_k1:
+    connections: [J3.1, U1.1]
+  ctrl_k2:
+    connections: [J3.2, U1.2]
+  ctrl_gnd:
+    connections: [J3.6, L_GND_ULN]
+  uln_gnd:
+    connections: [U1.8, L_GND_ULN]
+  uln_com:
+    connections: [U1.9, L_3V3_ULN]
+
+  # ===== CHANNEL 1 =====
+  # Relay coil drive
+  ch1_relay_pos:
+    connections: [L_3V3_CH1, K1.1]
+  ch1_relay_neg:
+    connections: [K1.5, U1.16, D1.2]
+  ch1_relay_led:
+    connections: [L_3V3_CH1, R1.1]
+  ch1_relay_led_k:
+    connections: [R1.2, D1.1]
+
+  # Relay contacts (36V to NC, 12V to NO)
+  ch1_relay_nc:
+    connections: [K1.4, L_36V_CH1]
+  ch1_relay_no:
+    connections: [K1.2, L_12V_CH1]
+
+  # Optocoupler LED drive
+  ch1_opto_in:
+    connections: [J3.3, R2.1]
+  ch1_opto_anode:
+    connections: [R2.2, U2.1]
+  ch1_opto_cathode:
+    connections: [U2.2, L_GND_CH1]
+
+  # IMPROVED GATE DRIVER: Voltage divider + speed-up diode
+  # 12V -> R3(4.7k) -> node -> R4(10k) -> GND
+  # Opto collector at node, emitter to GND
+  # Node -> D2(speedup) -> R5(gate) -> Gate
+  ch1_divider_top:
+    connections: [L_12V_CH1, R3.1]
+  ch1_divider_mid:
+    connections: [R3.2, R4.1, U2.4, D2.1]
+  ch1_divider_bot:
+    connections: [R4.2, L_GND_CH1]
+  ch1_opto_emitter:
+    connections: [U2.3, L_GND_CH1]
+  ch1_speedup_to_gate:
+    connections: [D2.2, R5.1]
+  ch1_gate:
+    connections: [R5.2, Q1.1, R6.1, R7.1]
+  ch1_gate_pulldown:
+    connections: [R6.2, L_GND_CH1]
+  ch1_gate_led:
+    connections: [R7.2, D3.1]
+  ch1_gate_led_gnd:
+    connections: [D3.2, L_GND_CH1]
+
+  # MOSFET and brake output
+  ch1_brake_pos:
+    connections: [K1.3, J4.1, D4.2, R8.1]
+  ch1_brake_neg:
+    connections: [J4.2, Q1.2, D4.1]
+  ch1_mosfet_src:
+    connections: [Q1.3, L_GND_CH1]
+  ch1_snubber:
+    connections: [R8.2, C5.1]
+  ch1_snubber_gnd:
+    connections: [C5.2, L_GND_CH1]
+
+  # ===== CHANNEL 2 =====
+  ch2_relay_pos:
+    connections: [L_3V3_CH2, K2.1]
+  ch2_relay_neg:
+    connections: [K2.5, U1.15, D5.2]
+  ch2_relay_led:
+    connections: [L_3V3_CH2, R9.1]
+  ch2_relay_led_k:
+    connections: [R9.2, D5.1]
+
+  ch2_relay_nc:
+    connections: [K2.4, L_36V_CH2]
+  ch2_relay_no:
+    connections: [K2.2, L_12V_CH2]
+
+  ch2_opto_in:
+    connections: [J3.4, R10.1]
+  ch2_opto_anode:
+    connections: [R10.2, U3.1]
+  ch2_opto_cathode:
+    connections: [U3.2, L_GND_CH2]
+
+  ch2_divider_top:
+    connections: [L_12V_CH2, R11.1]
+  ch2_divider_mid:
+    connections: [R11.2, R12.1, U3.4, D6.1]
+  ch2_divider_bot:
+    connections: [R12.2, L_GND_CH2]
+  ch2_opto_emitter:
+    connections: [U3.3, L_GND_CH2]
+  ch2_speedup_to_gate:
+    connections: [D6.2, R13.1]
+  ch2_gate:
+    connections: [R13.2, Q2.1, R14.1, R15.1]
+  ch2_gate_pulldown:
+    connections: [R14.2, L_GND_CH2]
+  ch2_gate_led:
+    connections: [R15.2, D7.1]
+  ch2_gate_led_gnd:
+    connections: [D7.2, L_GND_CH2]
+
+  ch2_brake_pos:
+    connections: [K2.3, J5.1, D8.2, R16.1]
+  ch2_brake_neg:
+    connections: [J5.2, Q2.2, D8.1]
+  ch2_mosfet_src:
+    connections: [Q2.3, L_GND_CH2]
+  ch2_snubber:
+    connections: [R16.2, C6.1]
+  ch2_snubber_gnd:
+    connections: [C6.2, L_GND_CH2]
+
+  # ===== CHANNEL 3 (12V only, no relay) =====
+  ch3_opto_in:
+    connections: [J3.5, R17.1]
+  ch3_opto_anode:
+    connections: [R17.2, U4.1]
+  ch3_opto_cathode:
+    connections: [U4.2, L_GND_CH3]
+
+  ch3_divider_top:
+    connections: [L_12V_CH3, R18.1]
+  ch3_divider_mid:
+    connections: [R18.2, R19.1, U4.4, D9.1]
+  ch3_divider_bot:
+    connections: [R19.2, L_GND_CH3]
+  ch3_opto_emitter:
+    connections: [U4.3, L_GND_CH3]
+  ch3_speedup_to_gate:
+    connections: [D9.2, R20.1]
+  ch3_gate:
+    connections: [R20.2, Q3.1, R21.1, R22.1]
+  ch3_gate_pulldown:
+    connections: [R21.2, L_GND_CH3]
+  ch3_gate_led:
+    connections: [R22.2, D10.1]
+  ch3_gate_led_gnd:
+    connections: [D10.2, L_GND_CH3]
+
+  # CH3 brake - directly from 12V (no relay)
+  ch3_brake_pos:
+    connections: [L_12V_CH3, J6.1, D11.2, R23.1]
+  ch3_brake_neg:
+    connections: [J6.2, Q3.2, D11.1]
+  ch3_mosfet_src:
+    connections: [Q3.3, L_GND_CH3]
+  ch3_snubber:
+    connections: [R23.2, C7.1]
+  ch3_snubber_gnd:
+    connections: [C7.2, L_GND_CH3]

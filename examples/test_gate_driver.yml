@@ -1,0 +1,82 @@
+# MOSFET Gate Driver - Test for generic section support
+# Features voltage divider + speed-up diode (EDN design pattern)
+metadata:
+  title: MOSFET Gate Driver
+  sections:
+    input: "Input Stage"
+    driver: "Gate Driver"
+    output: "Power Output"
+
+components:
+  # Input
+  J1:
+    type: connector
+    value: "PWM Input"
+    pins: [1, 2]
+    pinlabels: ["SIG", "GND"]
+    section: input
+
+  # Gate driver with voltage divider + speed-up diode
+  R1:
+    type: resistor
+    value: "4.7k"
+    footprint: "Resistor_SMD:R_0805_2012Metric"
+    section: driver
+    description: "Upper divider resistor"
+
+  R2:
+    type: resistor
+    value: "10k"
+    footprint: "Resistor_SMD:R_0805_2012Metric"
+    section: driver
+    description: "Lower divider resistor (pulldown)"
+
+  D1:
+    type: diode
+    value: "1N5819"
+    footprint: "Diode_SMD:D_SOD-123"
+    section: driver
+    description: "Speed-up diode"
+
+  R3:
+    type: resistor
+    value: "100"
+    footprint: "Resistor_SMD:R_0805_2012Metric"
+    section: driver
+    description: "Gate series resistor"
+
+  # MOSFET
+  Q1:
+    type: nmos
+    value: "IRF540N"
+    footprint: "Package_TO_SOT_THT:TO-220-3_Vertical"
+    section: output
+    pins: [1, 2, 3]
+    pinlabels: ["G", "D", "S"]
+
+  # Labels
+  L_VCC:
+    type: label
+    value: "+12V"
+
+  L_GND:
+    type: label
+    value: "GND"
+
+nets:
+  pwm_input:
+    connections: [J1.1, R1.1]
+  divider_mid:
+    connections: [R1.2, D1.2, R2.1]
+  gate:
+    connections: [D1.1, R3.1]
+  gate_out:
+    connections: [R3.2, Q1.1]
+  pulldown:
+    connections: [R2.2, L_GND]
+  drain:
+    connections: [Q1.2, L_VCC]
+  source:
+    connections: [Q1.3, L_GND]
+  input_gnd:
+    connections: [J1.2, L_GND]

@@ -1,0 +1,1082 @@
+metadata:
+  title: Triple Electromagnetic Brake Driver
+  description: |
+    36V pull-in / 12V hold brake driver with MOSFET switching.
+    Three channels controlled by Raspberry Pi Pico via ULN2003A.
+    Channel 1: GPIO0 (relay), GPIO2 (MOSFET) - 36V/12V switching
+    Channel 2: GPIO1 (relay), GPIO3 (MOSFET) - 36V/12V switching
+    Channel 3: GPIO4 (MOSFET only) - Direct 12V drive
+  revision: "1.1"
+  author: "Generated with Claude"
+  date: "2026-01-01"
+
+components:
+  # ========== POWER INPUT SECTION ==========
+  J1:
+    type: connector
+    value: "36V Input"
+    description: "36V Power Input Connector"
+    pins: [1, 2]
+    pinlabels: ["+36V", "GND"]
+    footprint: "TerminalBlock_Phoenix_PT-1,5-2-5.0-H_1x02_P5.00mm"
+    mpn: "1729018"
+    manufacturer: "Phoenix Contact"
+
+  J2:
+    type: connector
+    value: "12V Input"
+    description: "12V Power Input Connector"
+    pins: [1, 2]
+    pinlabels: ["+12V", "GND"]
+    footprint: "TerminalBlock_Phoenix_PT-1,5-2-5.0-H_1x02_P5.00mm"
+    mpn: "1729018"
+    manufacturer: "Phoenix Contact"
+
+  J3:
+    type: connector
+    value: "5V Input"
+    description: "5V Power Input Connector"
+    pins: [1, 2]
+    pinlabels: ["+5V", "GND"]
+    footprint: "TerminalBlock_Phoenix_PT-1,5-2-5.0-H_1x02_P5.00mm"
+    mpn: "1729018"
+    manufacturer: "Phoenix Contact"
+
+  # ========== POWER RAIL FILTERING ==========
+  # 36V Rail: Bulk cap + ceramic + TVS
+  C8:
+    type: capacitor_polarized
+    value: "220uF"
+    description: "36V Rail Bulk Capacitor"
+    pins: [1, 2]
+    pinlabels: ["+", "-"]
+    footprint: "CP_Radial_D10.0mm_P5.00mm"
+    mpn: "UVR1V221MHD"
+    manufacturer: "Nichicon"
+    voltage: "50V"
+
+  C9:
+    type: capacitor
+    value: "100nF"
+    description: "36V Rail Decoupling Capacitor"
+    pins: [1, 2]
+    footprint: "C_0805_2012Metric"
+    mpn: "CC0805KRX7R9BB104"
+    manufacturer: "Yageo"
+    voltage: "50V"
+
+  TVS1:
+    type: tvs
+    value: "SMBJ40A"
+    description: "36V Rail Transient Suppressor"
+    pins: [1, 2]
+    pinlabels: ["A", "K"]
+    footprint: "D_SMB"
+    mpn: "SMBJ40A"
+    manufacturer: "Littelfuse"
+    vrwm: "40V"
+    vc_max: "64.5V"
+    pppm: "600W"
+
+  # 12V Rail: Bulk cap + ceramic + TVS
+  C10:
+    type: capacitor_polarized
+    value: "100uF"
+    description: "12V Rail Bulk Capacitor"
+    pins: [1, 2]
+    pinlabels: ["+", "-"]
+    footprint: "CP_Radial_D6.3mm_P2.50mm"
+    mpn: "UVR1C101MDD1TD"
+    manufacturer: "Nichicon"
+    voltage: "16V"
+
+  C11:
+    type: capacitor
+    value: "100nF"
+    description: "12V Rail Decoupling Capacitor"
+    pins: [1, 2]
+    footprint: "C_0805_2012Metric"
+    mpn: "CC0805KRX7R9BB104"
+    manufacturer: "Yageo"
+    voltage: "50V"
+
+  TVS2:
+    type: tvs
+    value: "SMBJ15A"
+    description: "12V Rail Transient Suppressor"
+    pins: [1, 2]
+    pinlabels: ["A", "K"]
+    footprint: "D_SMB"
+    mpn: "SMBJ15A"
+    manufacturer: "Littelfuse"
+    vrwm: "15V"
+    vc_max: "24.4V"
+    pppm: "600W"
+
+  # 5V Rail: TVS only (LDO input already has bulk cap C1)
+  TVS3:
+    type: tvs
+    value: "SMBJ6.5A"
+    description: "5V Rail Transient Suppressor"
+    pins: [1, 2]
+    pinlabels: ["A", "K"]
+    footprint: "D_SMB"
+    mpn: "SMBJ6.5A"
+    manufacturer: "Littelfuse"
+    vrwm: "6.5V"
+    vc_max: "10.5V"
+    pppm: "600W"
+
+  # Filter labels
+  L_36V_C8:
+    type: label
+    value: "+36V"
+
+  L_GND_C8:
+    type: label
+    value: "GND"
+
+  L_GND_C9:
+    type: label
+    value: "GND"
+
+  L_GND_TVS1:
+    type: label
+    value: "GND"
+
+  L_12V_C10:
+    type: label
+    value: "+12V"
+
+  L_GND_C10:
+    type: label
+    value: "GND"
+
+  L_GND_C11:
+    type: label
+    value: "GND"
+
+  L_GND_TVS2:
+    type: label
+    value: "GND"
+
+  L_5V_TVS3:
+    type: label
+    value: "+5V"
+
+  L_GND_TVS3:
+    type: label
+    value: "GND"
+
+  # Power input labels
+  L_36V_IN:
+    type: label
+    value: "+36V"
+
+  L_12V_IN:
+    type: label
+    value: "+12V"
+
+  L_5V_IN:
+    type: label
+    value: "+5V"
+
+  L_GND_J1:
+    type: label
+    value: "GND"
+
+  L_GND_J2:
+    type: label
+    value: "GND"
+
+  L_GND_J3:
+    type: label
+    value: "GND"
+
+  # ========== LDO REGULATOR SECTION ==========
+  U4:
+    type: vreg
+    value: "AMS1117-3.3"
+    description: "3.3V LDO Voltage Regulator 1A"
+    pins: [1, 2, 3]
+    pinlabels: ["IN", "GND", "OUT"]
+    footprint: "SOT-223-3_TabPin2"
+    mpn: "AMS1117-3.3"
+    manufacturer: "AMS"
+
+  C1:
+    type: capacitor_polarized
+    value: "10uF"
+    description: "LDO Input Capacitor"
+    pins: [1, 2]
+    pinlabels: ["+", "-"]
+    footprint: "CP_Radial_D5.0mm_P2.00mm"
+    mpn: "UVR1C100MDD1TD"
+    manufacturer: "Nichicon"
+    voltage: "16V"
+
+  C2:
+    type: capacitor_polarized
+    value: "10uF"
+    description: "LDO Output Capacitor"
+    pins: [1, 2]
+    pinlabels: ["+", "-"]
+    footprint: "CP_Radial_D5.0mm_P2.00mm"
+    mpn: "UVR1C100MDD1TD"
+    manufacturer: "Nichicon"
+    voltage: "16V"
+
+  C3:
+    type: capacitor
+    value: "100nF"
+    description: "LDO Bypass Capacitor"
+    pins: [1, 2]
+    footprint: "C_0805_2012Metric"
+    mpn: "CC0805KRX7R9BB104"
+    manufacturer: "Yageo"
+    voltage: "50V"
+
+  L_5V_LDO:
+    type: label
+    value: "+5V"
+
+  L_3V3_OUT:
+    type: label
+    value: "+3.3V"
+
+  L_GND_LDO:
+    type: label
+    value: "GND"
+
+  L_GND_C1:
+    type: label
+    value: "GND"
+
+  L_GND_C2:
+    type: label
+    value: "GND"
+
+  L_GND_C3:
+    type: label
+    value: "GND"
+
+  # ========== GPIO INPUT SECTION ==========
+  J4:
+    type: connector
+    value: "Pico GPIO"
+    description: "Raspberry Pi Pico GPIO Header"
+    pins: [1, 2, 3, 4, 5, 6]
+    pinlabels: ["GPIO0", "GPIO1", "GPIO2", "GPIO3", "GPIO4", "GND"]
+    footprint: "PinHeader_1x06_P2.54mm_Vertical"
+    mpn: "22-28-4060"
+    manufacturer: "Molex"
+
+  L_GND_J4:
+    type: label
+    value: "GND"
+
+  # ========== ULN2003A DRIVER SECTION ==========
+  U1:
+    type: ic
+    value: "ULN2003A"
+    description: "7-Channel Darlington Transistor Array"
+    pins: [1, 2, 3, 4, 5, 8, 9, 12, 13, 14, 15, 16]
+    pinlabels: ["IN1", "IN2", "IN3", "IN4", "IN5", "GND", "COM", "OUT5", "OUT4", "OUT3", "OUT2", "OUT1"]
+    footprint: "DIP-16_W7.62mm"
+    mpn: "ULN2003AN"
+    manufacturer: "Texas Instruments"
+
+  L_GND_ULN:
+    type: label
+    value: "GND"
+
+  L_3V3_COM:
+    type: label
+    value: "+3.3V"
+
+  # ========== CHANNEL 1: RELAY SECTION ==========
+  K1:
+    type: relay
+    value: "G5LE-14-DC3"
+    description: "SPDT Relay 3V Coil 10A Contact - Channel 1"
+    pins: [1, 2, 3, 4, 5]
+    pinlabels: ["Coil+", "Coil-", "NC", "NO", "COM"]
+    footprint: "Relay_SPDT_Omron_G5LE-14"
+    mpn: "G5LE-14 DC3"
+    manufacturer: "Omron"
+    coil_voltage: "3V"
+    contact_rating: "10A 250VAC"
+
+  D5:
+    type: led
+    value: "Yellow"
+    description: "Relay 1 Status LED"
+    pins: [1, 2]
+    pinlabels: ["A", "K"]
+    footprint: "LED_D3.0mm"
+    mpn: "TLHY5400"
+    manufacturer: "Vishay"
+    color: "Yellow"
+    vf: "2.1V"
+
+  R1:
+    type: resistor
+    value: "1k"
+    description: "Relay 1 LED Current Limiting Resistor"
+    pins: [1, 2]
+    footprint: "R_0805_2012Metric"
+    mpn: "RC0805FR-071KL"
+    manufacturer: "Yageo"
+    tolerance: "1%"
+    power: "0.125W"
+
+  L_3V3_K1:
+    type: label
+    value: "+3.3V"
+
+  # ========== CHANNEL 2: RELAY SECTION ==========
+  K2:
+    type: relay
+    value: "G5LE-14-DC3"
+    description: "SPDT Relay 3V Coil 10A Contact - Channel 2"
+    pins: [1, 2, 3, 4, 5]
+    pinlabels: ["Coil+", "Coil-", "NC", "NO", "COM"]
+    footprint: "Relay_SPDT_Omron_G5LE-14"
+    mpn: "G5LE-14 DC3"
+    manufacturer: "Omron"
+    coil_voltage: "3V"
+    contact_rating: "10A 250VAC"
+
+  D6:
+    type: led
+    value: "Yellow"
+    description: "Relay 2 Status LED"
+    pins: [1, 2]
+    pinlabels: ["A", "K"]
+    footprint: "LED_D3.0mm"
+    mpn: "TLHY5400"
+    manufacturer: "Vishay"
+    color: "Yellow"
+    vf: "2.1V"
+
+  R2:
+    type: resistor
+    value: "1k"
+    description: "Relay 2 LED Current Limiting Resistor"
+    pins: [1, 2]
+    footprint: "R_0805_2012Metric"
+    mpn: "RC0805FR-071KL"
+    manufacturer: "Yageo"
+    tolerance: "1%"
+    power: "0.125W"
+
+  L_3V3_K2:
+    type: label
+    value: "+3.3V"
+
+  # ========== CHANNEL 1: BLOCKING DIODES ==========
+  D1:
+    type: diode
+    value: "SS56"
+    description: "36V Blocking Schottky Diode - Channel 1"
+    pins: [1, 2]
+    pinlabels: ["A", "K"]
+    footprint: "D_SMC"
+    mpn: "SS56-E3/57T"
+    manufacturer: "Vishay"
+    voltage: "60V"
+    current: "5A"
+    vf: "0.5V"
+
+  D2:
+    type: diode
+    value: "SS56"
+    description: "12V Blocking Schottky Diode - Channel 1"
+    pins: [1, 2]
+    pinlabels: ["A", "K"]
+    footprint: "D_SMC"
+    mpn: "SS56-E3/57T"
+    manufacturer: "Vishay"
+    voltage: "60V"
+    current: "5A"
+    vf: "0.5V"
+
+  L_36V_D1:
+    type: label
+    value: "+36V"
+
+  L_12V_D2:
+    type: label
+    value: "+12V"
+
+  # ========== CHANNEL 2: BLOCKING DIODES ==========
+  D3:
+    type: diode
+    value: "SS56"
+    description: "36V Blocking Schottky Diode - Channel 2"
+    pins: [1, 2]
+    pinlabels: ["A", "K"]
+    footprint: "D_SMC"
+    mpn: "SS56-E3/57T"
+    manufacturer: "Vishay"
+    voltage: "60V"
+    current: "5A"
+    vf: "0.5V"
+
+  D4:
+    type: diode
+    value: "SS56"
+    description: "12V Blocking Schottky Diode - Channel 2"
+    pins: [1, 2]
+    pinlabels: ["A", "K"]
+    footprint: "D_SMC"
+    mpn: "SS56-E3/57T"
+    manufacturer: "Vishay"
+    voltage: "60V"
+    current: "5A"
+    vf: "0.5V"
+
+  L_36V_D3:
+    type: label
+    value: "+36V"
+
+  L_12V_D4:
+    type: label
+    value: "+12V"
+
+  # ========== CHANNEL 1: SNUBBERS ==========
+  R9:
+    type: resistor
+    value: "47"
+    description: "NC Contact Snubber Resistor - Channel 1"
+    pins: [1, 2]
+    footprint: "R_1206_3216Metric"
+    mpn: "RC1206FR-0747RL"
+    manufacturer: "Yageo"
+    tolerance: "1%"
+    power: "0.25W"
+
+  R10:
+    type: resistor
+    value: "47"
+    description: "NO Contact Snubber Resistor - Channel 1"
+    pins: [1, 2]
+    footprint: "R_1206_3216Metric"
+    mpn: "RC1206FR-0747RL"
+    manufacturer: "Yageo"
+    tolerance: "1%"
+    power: "0.25W"
+
+  C4:
+    type: capacitor
+    value: "100nF"
+    description: "NC Contact Snubber Capacitor - Channel 1"
+    pins: [1, 2]
+    footprint: "C_Rect_L7.2mm_W2.5mm_P5.00mm_FKS2_FKC2_MKS2_MKC2"
+    mpn: "MKS2D031001A00KSSD"
+    manufacturer: "WIMA"
+    voltage: "100V"
+    type_detail: "Film"
+
+  C5:
+    type: capacitor
+    value: "100nF"
+    description: "NO Contact Snubber Capacitor - Channel 1"
+    pins: [1, 2]
+    footprint: "C_Rect_L7.2mm_W2.5mm_P5.00mm_FKS2_FKC2_MKS2_MKC2"
+    mpn: "MKS2D031001A00KSSD"
+    manufacturer: "WIMA"
+    voltage: "100V"
+    type_detail: "Film"
+
+  L_GND_C4:
+    type: label
+    value: "GND"
+
+  L_GND_C5:
+    type: label
+    value: "GND"
+
+  # ========== CHANNEL 2: SNUBBERS ==========
+  R11:
+    type: resistor
+    value: "47"
+    description: "NC Contact Snubber Resistor - Channel 2"
+    pins: [1, 2]
+    footprint: "R_1206_3216Metric"
+    mpn: "RC1206FR-0747RL"
+    manufacturer: "Yageo"
+    tolerance: "1%"
+    power: "0.25W"
+
+  R12:
+    type: resistor
+    value: "47"
+    description: "NO Contact Snubber Resistor - Channel 2"
+    pins: [1, 2]
+    footprint: "R_1206_3216Metric"
+    mpn: "RC1206FR-0747RL"
+    manufacturer: "Yageo"
+    tolerance: "1%"
+    power: "0.25W"
+
+  C6:
+    type: capacitor
+    value: "100nF"
+    description: "NC Contact Snubber Capacitor - Channel 2"
+    pins: [1, 2]
+    footprint: "C_Rect_L7.2mm_W2.5mm_P5.00mm_FKS2_FKC2_MKS2_MKC2"
+    mpn: "MKS2D031001A00KSSD"
+    manufacturer: "WIMA"
+    voltage: "100V"
+    type_detail: "Film"
+
+  C7:
+    type: capacitor
+    value: "100nF"
+    description: "NO Contact Snubber Capacitor - Channel 2"
+    pins: [1, 2]
+    footprint: "C_Rect_L7.2mm_W2.5mm_P5.00mm_FKS2_FKC2_MKS2_MKC2"
+    mpn: "MKS2D031001A00KSSD"
+    manufacturer: "WIMA"
+    voltage: "100V"
+    type_detail: "Film"
+
+  L_GND_C6:
+    type: label
+    value: "GND"
+
+  L_GND_C7:
+    type: label
+    value: "GND"
+
+  # ========== CHANNEL 1: OPTOCOUPLER ==========
+  U2:
+    type: ic
+    value: "PC817"
+    description: "Optocoupler Phototransistor Output - Channel 1"
+    pins: [1, 2, 3, 4]
+    pinlabels: ["Anode", "Cathode", "Emitter", "Collector"]
+    footprint: "DIP-4_W7.62mm"
+    mpn: "LTV-817"
+    manufacturer: "Lite-On"
+    ctr: "50-600%"
+
+  R3:
+    type: resistor
+    value: "100"
+    description: "Optocoupler LED Current Limiting - Channel 1"
+    pins: [1, 2]
+    footprint: "R_0805_2012Metric"
+    mpn: "RC0805FR-07100RL"
+    manufacturer: "Yageo"
+    tolerance: "1%"
+    power: "0.125W"
+
+  L_3V3_U2:
+    type: label
+    value: "+3.3V"
+
+  L_12V_U2:
+    type: label
+    value: "+12V"
+
+  # ========== CHANNEL 2: OPTOCOUPLER ==========
+  U3:
+    type: ic
+    value: "PC817"
+    description: "Optocoupler Phototransistor Output - Channel 2"
+    pins: [1, 2, 3, 4]
+    pinlabels: ["Anode", "Cathode", "Emitter", "Collector"]
+    footprint: "DIP-4_W7.62mm"
+    mpn: "LTV-817"
+    manufacturer: "Lite-On"
+    ctr: "50-600%"
+
+  R4:
+    type: resistor
+    value: "100"
+    description: "Optocoupler LED Current Limiting - Channel 2"
+    pins: [1, 2]
+    footprint: "R_0805_2012Metric"
+    mpn: "RC0805FR-07100RL"
+    manufacturer: "Yageo"
+    tolerance: "1%"
+    power: "0.125W"
+
+  L_3V3_U3:
+    type: label
+    value: "+3.3V"
+
+  L_12V_U3:
+    type: label
+    value: "+12V"
+
+  # ========== CHANNEL 1: MOSFET ==========
+  Q1:
+    type: nmos
+    value: "IRF540N"
+    description: "N-Channel Power MOSFET - Channel 1"
+    pins: [1, 2, 3]
+    pinlabels: ["G", "D", "S"]
+    footprint: "TO-220-3_Vertical"
+    mpn: "IRF540NPBF"
+    manufacturer: "Infineon"
+    vds: "100V"
+    id: "33A"
+    rds_on: "44mOhm"
+
+  R5:
+    type: resistor
+    value: "10k"
+    description: "Gate Pulldown Resistor - Channel 1"
+    pins: [1, 2]
+    footprint: "R_0805_2012Metric"
+    mpn: "RC0805FR-0710KL"
+    manufacturer: "Yageo"
+    tolerance: "1%"
+    power: "0.125W"
+
+  R7:
+    type: resistor
+    value: "1k"
+    description: "Gate LED Current Limiting - Channel 1"
+    pins: [1, 2]
+    footprint: "R_0805_2012Metric"
+    mpn: "RC0805FR-071KL"
+    manufacturer: "Yageo"
+    tolerance: "1%"
+    power: "0.125W"
+
+  D7:
+    type: led
+    value: "Green"
+    description: "MOSFET 1 Status LED"
+    pins: [1, 2]
+    pinlabels: ["A", "K"]
+    footprint: "LED_D3.0mm"
+    mpn: "TLHG5400"
+    manufacturer: "Vishay"
+    color: "Green"
+    vf: "2.2V"
+
+  L_GND_Q1_GATE:
+    type: label
+    value: "GND"
+
+  L_GND_Q1_SRC:
+    type: label
+    value: "GND"
+
+  L_GND_D7:
+    type: label
+    value: "GND"
+
+  # ========== CHANNEL 2: MOSFET ==========
+  Q2:
+    type: nmos
+    value: "IRF540N"
+    description: "N-Channel Power MOSFET - Channel 2"
+    pins: [1, 2, 3]
+    pinlabels: ["G", "D", "S"]
+    footprint: "TO-220-3_Vertical"
+    mpn: "IRF540NPBF"
+    manufacturer: "Infineon"
+    vds: "100V"
+    id: "33A"
+    rds_on: "44mOhm"
+
+  R6:
+    type: resistor
+    value: "10k"
+    description: "Gate Pulldown Resistor - Channel 2"
+    pins: [1, 2]
+    footprint: "R_0805_2012Metric"
+    mpn: "RC0805FR-0710KL"
+    manufacturer: "Yageo"
+    tolerance: "1%"
+    power: "0.125W"
+
+  R8:
+    type: resistor
+    value: "1k"
+    description: "Gate LED Current Limiting - Channel 2"
+    pins: [1, 2]
+    footprint: "R_0805_2012Metric"
+    mpn: "RC0805FR-071KL"
+    manufacturer: "Yageo"
+    tolerance: "1%"
+    power: "0.125W"
+
+  D8:
+    type: led
+    value: "Green"
+    description: "MOSFET 2 Status LED"
+    pins: [1, 2]
+    pinlabels: ["A", "K"]
+    footprint: "LED_D3.0mm"
+    mpn: "TLHG5400"
+    manufacturer: "Vishay"
+    color: "Green"
+    vf: "2.2V"
+
+  L_GND_Q2_GATE:
+    type: label
+    value: "GND"
+
+  L_GND_Q2_SRC:
+    type: label
+    value: "GND"
+
+  L_GND_D8:
+    type: label
+    value: "GND"
+
+  # ========== CHANNEL 3: DIRECT 12V MOSFET DRIVE ==========
+  # Optocoupler for Channel 3
+  U5:
+    type: ic
+    value: "PC817"
+    description: "Optocoupler Phototransistor Output - Channel 3"
+    pins: [1, 2, 3, 4]
+    pinlabels: ["Anode", "Cathode", "Emitter", "Collector"]
+    footprint: "DIP-4_W7.62mm"
+    mpn: "LTV-817"
+    manufacturer: "Lite-On"
+    ctr: "50-600%"
+
+  R13:
+    type: resistor
+    value: "100"
+    description: "Optocoupler LED Current Limiting - Channel 3"
+    pins: [1, 2]
+    footprint: "R_0805_2012Metric"
+    mpn: "RC0805FR-07100RL"
+    manufacturer: "Yageo"
+    tolerance: "1%"
+    power: "0.125W"
+
+  L_3V3_U5:
+    type: label
+    value: "+3.3V"
+
+  L_12V_U5:
+    type: label
+    value: "+12V"
+
+  # MOSFET for Channel 3
+  Q3:
+    type: nmos
+    value: "IRF540N"
+    description: "N-Channel Power MOSFET - Channel 3"
+    pins: [1, 2, 3]
+    pinlabels: ["G", "D", "S"]
+    footprint: "TO-220-3_Vertical"
+    mpn: "IRF540NPBF"
+    manufacturer: "Infineon"
+    vds: "100V"
+    id: "33A"
+    rds_on: "44mOhm"
+
+  R14:
+    type: resistor
+    value: "10k"
+    description: "Gate Pulldown Resistor - Channel 3"
+    pins: [1, 2]
+    footprint: "R_0805_2012Metric"
+    mpn: "RC0805FR-0710KL"
+    manufacturer: "Yageo"
+    tolerance: "1%"
+    power: "0.125W"
+
+  R15:
+    type: resistor
+    value: "1k"
+    description: "Gate LED Current Limiting - Channel 3"
+    pins: [1, 2]
+    footprint: "R_0805_2012Metric"
+    mpn: "RC0805FR-071KL"
+    manufacturer: "Yageo"
+    tolerance: "1%"
+    power: "0.125W"
+
+  D9:
+    type: led
+    value: "Green"
+    description: "MOSFET 3 Status LED"
+    pins: [1, 2]
+    pinlabels: ["A", "K"]
+    footprint: "LED_D3.0mm"
+    mpn: "TLHG5400"
+    manufacturer: "Vishay"
+    color: "Green"
+    vf: "2.2V"
+
+  L_12V_Q3:
+    type: label
+    value: "+12V"
+
+  L_GND_Q3_GATE:
+    type: label
+    value: "GND"
+
+  L_GND_Q3_SRC:
+    type: label
+    value: "GND"
+
+  L_GND_D9:
+    type: label
+    value: "GND"
+
+  # ========== BRAKE OUTPUT CONNECTORS ==========
+  J5:
+    type: connector
+    value: "Brake 1"
+    description: "Brake 1 Output Connector"
+    pins: [1, 2]
+    pinlabels: ["B1+", "B1-"]
+    footprint: "TerminalBlock_Phoenix_PT-1,5-2-5.0-H_1x02_P5.00mm"
+    mpn: "1729018"
+    manufacturer: "Phoenix Contact"
+
+  J6:
+    type: connector
+    value: "Brake 2"
+    description: "Brake 2 Output Connector"
+    pins: [1, 2]
+    pinlabels: ["B2+", "B2-"]
+    footprint: "TerminalBlock_Phoenix_PT-1,5-2-5.0-H_1x02_P5.00mm"
+    mpn: "1729018"
+    manufacturer: "Phoenix Contact"
+
+  J7:
+    type: connector
+    value: "Brake 3"
+    description: "Brake 3 Output Connector (12V Direct)"
+    pins: [1, 2]
+    pinlabels: ["B3+", "B3-"]
+    footprint: "TerminalBlock_Phoenix_PT-1,5-2-5.0-H_1x02_P5.00mm"
+    mpn: "1729018"
+    manufacturer: "Phoenix Contact"
+
+nets:
+  # ===== POWER INPUT =====
+  j1_36v:
+    connections: [J1.1, L_36V_IN]
+  j1_gnd:
+    connections: [J1.2, L_GND_J1]
+
+  j2_12v:
+    connections: [J2.1, L_12V_IN]
+  j2_gnd:
+    connections: [J2.2, L_GND_J2]
+
+  j3_5v:
+    connections: [J3.1, L_5V_IN]
+  j3_gnd:
+    connections: [J3.2, L_GND_J3]
+
+  # ===== POWER RAIL FILTERING =====
+  # 36V Rail filtering
+  filter_36v_bulk:
+    connections: [L_36V_C8, C8.1, C9.1, TVS1.2]
+  filter_36v_bulk_gnd:
+    connections: [C8.2, L_GND_C8]
+  filter_36v_dec_gnd:
+    connections: [C9.2, L_GND_C9]
+  filter_36v_tvs_gnd:
+    connections: [TVS1.1, L_GND_TVS1]
+
+  # 12V Rail filtering
+  filter_12v_bulk:
+    connections: [L_12V_C10, C10.1, C11.1, TVS2.2]
+  filter_12v_bulk_gnd:
+    connections: [C10.2, L_GND_C10]
+  filter_12v_dec_gnd:
+    connections: [C11.2, L_GND_C11]
+  filter_12v_tvs_gnd:
+    connections: [TVS2.1, L_GND_TVS2]
+
+  # 5V Rail TVS
+  filter_5v_tvs:
+    connections: [L_5V_TVS3, TVS3.2]
+  filter_5v_tvs_gnd:
+    connections: [TVS3.1, L_GND_TVS3]
+
+  # ===== LDO SECTION =====
+  ldo_5v_in:
+    connections: [L_5V_LDO, C1.1, U4.1]
+  ldo_gnd:
+    connections: [U4.2, L_GND_LDO]
+  c1_gnd:
+    connections: [C1.2, L_GND_C1]
+  ldo_3v3_out:
+    connections: [U4.3, C2.1, C3.1, L_3V3_OUT]
+  c2_gnd:
+    connections: [C2.2, L_GND_C2]
+  c3_gnd:
+    connections: [C3.2, L_GND_C3]
+
+  # ===== GPIO CONNECTOR =====
+  j4_gnd:
+    connections: [J4.6, L_GND_J4]
+  gpio0_to_uln:
+    connections: [J4.1, U1.1]
+  gpio1_to_uln:
+    connections: [J4.2, U1.2]
+  gpio2_to_uln:
+    connections: [J4.3, U1.3]
+  gpio3_to_uln:
+    connections: [J4.4, U1.4]
+  gpio4_to_uln:
+    connections: [J4.5, U1.5]
+
+  # ===== ULN2003A =====
+  uln_gnd:
+    connections: [U1.8, L_GND_ULN]
+  uln_com:
+    connections: [U1.9, L_3V3_COM]
+
+  # ===== CHANNEL 1: RELAY =====
+  k1_coil_plus:
+    connections: [L_3V3_K1, K1.1]
+  k1_coil_minus:
+    connections: [U1.16, K1.2, D5.2]
+  k1_led:
+    connections: [L_3V3_K1, R1.1]
+  k1_led_anode:
+    connections: [R1.2, D5.1]
+
+  # ===== CHANNEL 2: RELAY =====
+  k2_coil_plus:
+    connections: [L_3V3_K2, K2.1]
+  k2_coil_minus:
+    connections: [U1.15, K2.2, D6.2]
+  k2_led:
+    connections: [L_3V3_K2, R2.1]
+  k2_led_anode:
+    connections: [R2.2, D6.1]
+
+  # ===== CHANNEL 1: BLOCKING DIODES =====
+  d1_36v:
+    connections: [L_36V_D1, D1.1]
+  d1_to_nc:
+    connections: [D1.2, K1.3, R9.1]
+  d2_12v:
+    connections: [L_12V_D2, D2.1]
+  d2_to_no:
+    connections: [D2.2, K1.4, R10.1]
+
+  # ===== CHANNEL 2: BLOCKING DIODES =====
+  d3_36v:
+    connections: [L_36V_D3, D3.1]
+  d3_to_nc:
+    connections: [D3.2, K2.3, R11.1]
+  d4_12v:
+    connections: [L_12V_D4, D4.1]
+  d4_to_no:
+    connections: [D4.2, K2.4, R12.1]
+
+  # ===== CHANNEL 1: SNUBBERS =====
+  snub_nc_1:
+    connections: [R9.2, C4.1]
+  snub_nc_1_gnd:
+    connections: [C4.2, L_GND_C4]
+  snub_no_1:
+    connections: [R10.2, C5.1]
+  snub_no_1_gnd:
+    connections: [C5.2, L_GND_C5]
+
+  # ===== CHANNEL 2: SNUBBERS =====
+  snub_nc_2:
+    connections: [R11.2, C6.1]
+  snub_nc_2_gnd:
+    connections: [C6.2, L_GND_C6]
+  snub_no_2:
+    connections: [R12.2, C7.1]
+  snub_no_2_gnd:
+    connections: [C7.2, L_GND_C7]
+
+  # ===== CHANNEL 1: RELAY TO MOSFET =====
+  k1_to_q1:
+    connections: [K1.5, Q1.2, J5.1]
+
+  # ===== CHANNEL 2: RELAY TO MOSFET =====
+  k2_to_q2:
+    connections: [K2.5, Q2.2, J6.1]
+
+  # ===== CHANNEL 1: OPTOCOUPLER =====
+  u2_vcc:
+    connections: [L_3V3_U2, R3.1]
+  u2_anode:
+    connections: [R3.2, U2.1]
+  u2_cathode:
+    connections: [U2.2, U1.14]
+  u2_collector:
+    connections: [U2.4, L_12V_U2]
+
+  # ===== CHANNEL 2: OPTOCOUPLER =====
+  u3_vcc:
+    connections: [L_3V3_U3, R4.1]
+  u3_anode:
+    connections: [R4.2, U3.1]
+  u3_cathode:
+    connections: [U3.2, U1.13]
+  u3_collector:
+    connections: [U3.4, L_12V_U3]
+
+  # ===== CHANNEL 1: MOSFET GATE =====
+  q1_gate:
+    connections: [U2.3, Q1.1, R5.1, R7.1]
+  q1_gate_pulldown:
+    connections: [R5.2, L_GND_Q1_GATE]
+  q1_gate_led:
+    connections: [R7.2, D7.1]
+  q1_gate_led_gnd:
+    connections: [D7.2, L_GND_D7]
+
+  # ===== CHANNEL 2: MOSFET GATE =====
+  q2_gate:
+    connections: [U3.3, Q2.1, R6.1, R8.1]
+  q2_gate_pulldown:
+    connections: [R6.2, L_GND_Q2_GATE]
+  q2_gate_led:
+    connections: [R8.2, D8.1]
+  q2_gate_led_gnd:
+    connections: [D8.2, L_GND_D8]
+
+  # ===== CHANNEL 1: MOSFET SOURCE =====
+  q1_source:
+    connections: [Q1.3, J5.2, L_GND_Q1_SRC]
+
+  # ===== CHANNEL 2: MOSFET SOURCE =====
+  q2_source:
+    connections: [Q2.3, J6.2, L_GND_Q2_SRC]
+
+  # ===== CHANNEL 3: OPTOCOUPLER (Direct 12V) =====
+  u5_vcc:
+    connections: [L_3V3_U5, R13.1]
+  u5_anode:
+    connections: [R13.2, U5.1]
+  u5_cathode:
+    connections: [U5.2, U1.12]
+  u5_collector:
+    connections: [U5.4, L_12V_U5]
+
+  # ===== CHANNEL 3: MOSFET GATE =====
+  q3_gate:
+    connections: [U5.3, Q3.1, R14.1, R15.1]
+  q3_gate_pulldown:
+    connections: [R14.2, L_GND_Q3_GATE]
+  q3_gate_led:
+    connections: [R15.2, D9.1]
+  q3_gate_led_gnd:
+    connections: [D9.2, L_GND_D9]
+
+  # ===== CHANNEL 3: MOSFET DRAIN (12V direct) =====
+  q3_drain:
+    connections: [L_12V_Q3, Q3.2, J7.1]
+
+  # ===== CHANNEL 3: MOSFET SOURCE =====
+  q3_source:
+    connections: [Q3.3, J7.2, L_GND_Q3_SRC]

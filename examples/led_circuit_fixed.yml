@@ -1,0 +1,35 @@
+metadata:
+  title: Simple LED Driver Circuit
+  description: Basic LED circuit with closed loop
+
+components:
+  LED1:
+    type: led
+    value: Red
+    description: Standard red LED
+    pins: ['anode', 'cathode']
+
+  R1:
+    type: resistor
+    value: 330
+    description: Current limiting resistor
+    pins: ['1', '2']
+
+  V1:
+    type: voltage_source
+    value: 5V
+    description: 5V power source
+    pins: ['+', '-']
+
+nets:
+  # Power to resistor
+  power_to_resistor:
+    connections: [V1.+, R1.1]
+
+  # Resistor to LED
+  resistor_to_led:
+    connections: [R1.2, LED1.anode]
+
+  # LED to voltage source negative (closes the circuit!)
+  led_to_ground:
+    connections: [LED1.cathode, V1.-]

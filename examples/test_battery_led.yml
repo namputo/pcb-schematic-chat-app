@@ -1,0 +1,57 @@
+# Battery LED Driver - Test for generic section support
+metadata:
+  title: Battery LED Driver
+  sections:
+    power: "Power Supply"
+    led_driver: "LED Driver"
+
+components:
+  # Power section
+  BT1:
+    type: connector
+    value: "9V Battery"
+    pins: [1, 2]
+    pinlabels: ["+", "-"]
+    section: power
+
+  SW1:
+    type: connector
+    value: "Switch"
+    pins: [1, 2]
+    section: power
+
+  # LED driver section
+  R1:
+    type: resistor
+    value: "330"
+    footprint: "Resistor_SMD:R_0805_2012Metric"
+    section: led_driver
+
+  D1:
+    type: led
+    value: "Red LED"
+    footprint: "LED_SMD:LED_0805_2012Metric"
+    section: led_driver
+
+  # Labels
+  L_VCC:
+    type: label
+    value: "+9V"
+
+  L_GND:
+    type: label
+    value: "GND"
+
+nets:
+  battery_pos:
+    connections: [BT1.1, SW1.1]
+  switch_out:
+    connections: [SW1.2, L_VCC]
+  led_anode:
+    connections: [L_VCC, R1.1]
+  led_cathode:
+    connections: [R1.2, D1.1]
+  led_gnd:
+    connections: [D1.2, L_GND]
+  battery_neg:
+    connections: [BT1.2, L_GND]

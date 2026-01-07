@@ -1,0 +1,85 @@
+# LDO Voltage Regulator - Test for generic section support
+# Tests input/output filtering sections around regulator
+metadata:
+  title: LDO Voltage Regulator
+  sections:
+    input_filter: "Input Filtering"
+    regulator: "LDO Regulator"
+    output_filter: "Output Filtering"
+
+components:
+  # Input
+  J1:
+    type: connector
+    value: "12V Input"
+    pins: [1, 2]
+    pinlabels: ["+12V", "GND"]
+    section: input_filter
+
+  C1:
+    type: capacitor_polarized
+    value: "100uF"
+    footprint: "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm"
+    section: input_filter
+    description: "Input bulk capacitor"
+
+  C2:
+    type: capacitor
+    value: "100nF"
+    footprint: "Capacitor_SMD:C_0805_2012Metric"
+    section: input_filter
+    description: "Input decoupling"
+
+  # LDO
+  U1:
+    type: vreg
+    value: "AMS1117-5.0"
+    footprint: "Package_TO_SOT_SMD:SOT-223-3_TabPin2"
+    section: regulator
+    pins: [1, 2, 3]
+    pinlabels: ["GND", "OUT", "IN"]
+
+  # Output
+  C3:
+    type: capacitor_polarized
+    value: "100uF"
+    footprint: "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm"
+    section: output_filter
+    description: "Output bulk capacitor"
+
+  C4:
+    type: capacitor
+    value: "100nF"
+    footprint: "Capacitor_SMD:C_0805_2012Metric"
+    section: output_filter
+    description: "Output decoupling"
+
+  J2:
+    type: connector
+    value: "5V Output"
+    pins: [1, 2]
+    pinlabels: ["+5V", "GND"]
+    section: output_filter
+
+  # Labels
+  L_12V:
+    type: label
+    value: "+12V"
+
+  L_5V:
+    type: label
+    value: "+5V"
+
+  L_GND:
+    type: label
+    value: "GND"
+
+nets:
+  input_12v:
+    connections: [J1.1, C1.1, C2.1, U1.3, L_12V]
+  input_gnd:
+    connections: [J1.2, C1.2, C2.2, U1.1, L_GND]
+  output_5v:
+    connections: [U1.2, C3.1, C4.1, J2.1, L_5V]
+  output_gnd:
+    connections: [C3.2, C4.2, J2.2, L_GND]

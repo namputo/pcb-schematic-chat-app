@@ -1,0 +1,47 @@
+metadata:
+  title: LED Circuit - Using Labels
+  description: LED circuit using VCC and GND labels for cleaner power distribution
+
+components:
+  # Power labels (can appear multiple times)
+  VCC:
+    type: label
+    value: "+5V"
+    description: Positive power rail
+
+  GND:
+    type: label
+    description: Ground reference
+
+  # Regular components (appear once)
+  BT1:
+    type: battery
+    value: 5V
+    description: Power source
+
+  R1:
+    type: resistor
+    value: 220
+    tolerance: 5%
+    description: Current limiting resistor
+
+  D1:
+    type: led
+    value: Red
+    description: Red LED indicator
+
+nets:
+  power_from_battery:
+    connections: [BT1.+, VCC]
+
+  power_to_resistor:
+    connections: [VCC, R1.1]
+
+  led_drive:
+    connections: [R1.2, D1.anode]
+
+  ground_from_led:
+    connections: [D1.cathode, GND]
+
+  ground_to_battery:
+    connections: [GND, BT1.-]
